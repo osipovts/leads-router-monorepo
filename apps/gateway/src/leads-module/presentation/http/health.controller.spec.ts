@@ -1,4 +1,5 @@
-import { QueueUnavailableException } from '../../infrastructure/queue/queue-unavailable.exception';
+import { ServiceUnavailableException } from '@nestjs/common';
+
 import { HealthController } from './health.controller';
 
 describe('HealthController', (): void => {
@@ -11,6 +12,6 @@ describe('HealthController', (): void => {
   it('reports a temporary outage while the queue is not connected', (): void => {
     const controller = new HealthController({ isReady: (): boolean => false, sendLead: jest.fn() });
 
-    expect((): unknown => controller.get()).toThrow(QueueUnavailableException);
+    expect((): unknown => controller.get()).toThrow(ServiceUnavailableException);
   });
 });

@@ -3,19 +3,8 @@ import type { PrismaClient } from './generated/client';
 import { Prisma } from './generated/client';
 import { DATABASE_UNAVAILABLE_ERROR_CODES, DatabaseUnavailableException } from './prisma.exceptions';
 
-export type PrismaTransaction = Prisma.TransactionClient;
-export type PrismaClientContext = PrismaClient | PrismaTransaction;
-
 export abstract class PrismaRepository {
   protected constructor(protected readonly prisma: PrismaClient) {}
-
-  transaction<T>(operation: (transaction: PrismaTransaction) => Promise<T>): Promise<T> {
-    return this.prisma.$transaction(operation);
-  }
-
-  protected client(transaction?: PrismaTransaction): PrismaClientContext {
-    return transaction ?? this.prisma;
-  }
 
   protected async execute<T>(operation: () => Promise<T>): Promise<T> {
     try {

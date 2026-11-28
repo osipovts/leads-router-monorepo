@@ -1,10 +1,9 @@
-import { Controller, Get, Inject } from '@nestjs/common';
+import { Controller, Get, Inject, ServiceUnavailableException } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 
 import { SuccessHttpResponseDto } from '../../../common/presentation/http/http-response.dto';
 import { QUEUE_PORT, QueuePort } from '../../application/ports/queue.port';
-import { QueueUnavailableException } from '../../infrastructure/queue/queue-unavailable.exception';
 
 /**
  * Проверка готовности для healthcheck контейнера: gateway жив, пока может ставить лиды в очередь.
@@ -19,7 +18,7 @@ export class HealthController {
   @Get()
   get(): SuccessHttpResponseDto<{ status: 'ok' }> {
     if (!this.queue.isReady()) {
-      throw new QueueUnavailableException();
+      throw new ServiceUnavailableException('Queue service is temporarily unavailable');
     }
 
     return SuccessHttpResponseDto.create({ status: 'ok' });
