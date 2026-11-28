@@ -54,3 +54,41 @@ button:disabled {
 .notice--error {
   color: #c00;
 }
+
+.notice--warn {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  color: #7a4f01;
+  background: #fff8e1;
+  border: 1px solid #f0d58c;
+  border-radius: 4px;
+}
+
+.nav {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.nav__link {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.85rem;
+  color: #333;
+  text-decoration: none;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.nav__link--active {
+  color: #fff;
+  background: #222;
+  border-color: #222;
+}
+
+.provider-hint {
+  margin-top: -0.5rem;
+  font-size: 0.85rem;
+  color: #555;
+}

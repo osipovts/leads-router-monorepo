@@ -62,7 +62,30 @@ Healthcheck контейнеров: gateway отвечает на `GET /health` 
 # Фронтенд
 
 `apps/frontend` - минимальное React-приложение (Vite + TS): форма отправки лида на `POST /api/v1/leads` с показом
-результата. Порт фронтенда настраивается переменной `FRONTEND_FORWARD_PORT` в корневом `.env` (по умолчанию `5173`).
+результата и тремя демо-страницами для ручной проверки капчи:
+
+* `/none` (и `/`) — без капчи (`CAPTCHA_PROVIDER=none`)
+* `/google` — Google reCAPTCHA v3 (`CAPTCHA_PROVIDER=google`, требуется `VITE_GOOGLE_CAPTCHA_SITE_KEY`)
+* `/yandex` — Yandex SmartCaptcha (`CAPTCHA_PROVIDER=yandex`, требуется `VITE_YANDEX_CAPTCHA_SITE_KEY`)
+
+Порт фронтенда настраивается переменной `FRONTEND_FORWARD_PORT` в корневом `.env` (по умолчанию `5173`).
+
+## Капча (`apps/gateway`)
+
+Проверка капчи включается для `POST /api/v1/leads` через переменные окружения в `apps/gateway/.env`:
+
+* `CAPTCHA_PROVIDER`: `none` (по умолчанию) | `google` | `yandex`
+* `CAPTCHA_SECRET_KEY`: секретный ключ провайдера (обязателен при `provider != none`)
+* `CAPTCHA_TIMEOUT_MS`: таймаут запроса к провайдеру в мс (`500..15000`, по умолчанию `3000`)
+* `CAPTCHA_GOOGLE_MIN_SCORE`: минимальный порог `score` для Google reCAPTCHA v3 (`0.0..1.0`, по умолчанию `0.5`)
+* `CAPTCHA_VERIFY_URL`: опциональное переопределение endpoint проверки (в `production` требуется `https:`)
+
+Клиент передаёт токен в заголовке `X-Captcha-Token`. При сбое провайдера, таймауте или `5xx` `gateway` переходит в
+`fail-open` (пропускает лид и пишет `warn`-лог), чтобы сбой внешнего сервиса не останавливал приём заявок.
+
+* Для Google reCAPTCHA v3 обязательно включите **domain verification** в консоли Google reCAPTCHA.
+* При кросс-доменных запросах к `gateway` (без same-origin прокси) разрешите заголовок `X-Captcha-Token` в
+  `Access-Control-Allow-Headers` на уровне прокси/CORS.
 
 # Тесты
 

@@ -1,81 +1,40 @@
-import type { ChangeEvent, ReactElement, SubmitEvent } from 'react';
-import { useState } from 'react';
+import type { ReactElement } from 'react';
 
-import { sendLead } from './api';
+import type { CaptchaProvider } from './components/LeadForm';
+import { GoogleCaptchaPage } from './pages/GoogleCaptchaPage';
+import { NoneCaptchaPage } from './pages/NoneCaptchaPage';
+import { YandexCaptchaPage } from './pages/YandexCaptchaPage';
 
-const EMPTY_FORM = { name: '', contact: '', message: '' };
+function resolveRoute(pathname: string): CaptchaProvider {
+  if (pathname === '/google') {
+    return 'google';
+  }
+  if (pathname === '/yandex') {
+    return 'yandex';
+  }
+  return 'none';
+}
 
 export function App(): ReactElement {
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
-  const [error, setError] = useState<string | null>(null);
-  // id назначается до первой отправки: повтор неизменённой формы, даже после потерянного ответа, дедуплицируется
-  const [leadId, setLeadId] = useState(() => crypto.randomUUID());
-  // Поля заблокированы на время запроса: иначе отправленная форма и её id разошлись бы
-  const sending = status === 'sending';
-
-  const handleChange =
-    (field: keyof typeof EMPTY_FORM) =>
-    (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-      setForm((prev) => ({ ...prev, [field]: event.target.value }));
-      // Изменённая форма — уже другой лид, его нельзя склеивать с прежним через дедупликацию
-      setLeadId(crypto.randomUUID());
-    };
-
-  const submit = async (): Promise<void> => {
-    setStatus('sending');
-    setError(null);
-
-    try {
-      await sendLead(form, leadId);
-      setStatus('sent');
-      setForm(EMPTY_FORM);
-      setLeadId(crypto.randomUUID());
-    } catch (e: unknown) {
-      setStatus('idle');
-      setError(e instanceof Error ? e.message : 'Неизвестная ошибка');
-    }
-  };
-
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    void submit();
-  };
+  const route = resolveRoute(window.location.pathname);
 
   return (
     <main className="page">
-      <h1>Отправить лид</h1>
+      <nav className="nav" aria-label="Выбор провайдера капчи">
+        <a href="/none" className={route === 'none' ? 'nav__link nav__link--active' : 'nav__link'}>
+          Без капчи
+        </a>
+        <a href="/google" className={route === 'google' ? 'nav__link nav__link--active' : 'nav__link'}>
+          Google reCAPTCHA v3
+        </a>
+        <a href="/yandex" className={route === 'yandex' ? 'nav__link nav__link--active' : 'nav__link'}>
+          Yandex SmartCaptcha
+        </a>
+      </nav>
 
-      {status === 'sent' && <p className="notice notice--ok">Лид отправлен.</p>}
-      {error !== null && <p className="notice notice--error">Ошибка: {error}</p>}
-
-      <form onSubmit={handleSubmit}>
-        <label>
-          Имя
-          <input value={form.name} onChange={handleChange('name')} disabled={sending} required maxLength={64} />
-        </label>
-
-        <label>
-          Контакт
-          <input value={form.contact} onChange={handleChange('contact')} disabled={sending} required maxLength={128} />
-        </label>
-
-        <label>
-          Сообщение
-          <textarea
-            value={form.message}
-            onChange={handleChange('message')}
-            disabled={sending}
-            required
-            maxLength={2048}
-            rows={4}
-          />
-        </label>
-
-        <button type="submit" disabled={sending}>
-          {sending ? 'Отправка…' : 'Отправить'}
-        </button>
-      </form>
+      {route === 'google' && <GoogleCaptchaPage />}
+      {route === 'yandex' && <YandexCaptchaPage />}
+      {route === 'none' && <NoneCaptchaPage />}
     </main>
   );
 }

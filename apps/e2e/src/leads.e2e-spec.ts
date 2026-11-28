@@ -1,3 +1,4 @@
+import { captchaSuite } from './suites/captcha.suite';
 import { consoleAdapterSuite } from './suites/console-adapter.suite';
 import { databaseAdapterSuite } from './suites/database-adapter.suite';
 import { emailAdapterSuite } from './suites/email-adapter.suite';
@@ -49,6 +50,7 @@ describe('Lead broadcast full path: gateway -> BullMQ -> router -> delivery adap
   });
 
   gatewaySuite(env);
+  captchaSuite(env);
   consoleAdapterSuite(env);
   databaseAdapterSuite(env);
   httpAdapterSuite(env);

@@ -8,10 +8,15 @@ interface ApiError {
   message: string;
 }
 
-export async function sendLead(lead: Lead, id: string): Promise<void> {
+export async function sendLead(lead: Lead, id: string, captchaToken?: string): Promise<void> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (captchaToken !== undefined && captchaToken.length > 0) {
+    headers['X-Captcha-Token'] = captchaToken;
+  }
+
   const response = await fetch('/api/v1/leads', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify({ ...lead, id }),
   });
 

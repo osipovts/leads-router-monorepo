@@ -59,7 +59,7 @@ export type Cleanup = () => unknown;
 
 // Настройка повторяет gateway main.ts: версия API, префикс и глобальные
 // обработчики регистрируются при запуске, а не в AppModule.
-const startGateway = async (): Promise<INestApplication<HttpServer>> => {
+export const startGateway = async (): Promise<INestApplication<HttpServer>> => {
   const app = await NestFactory.create<INestApplication<HttpServer>>(GatewayAppModule);
   app.enableVersioning({ type: VersioningType.URI });
   app.setGlobalPrefix('api', { exclude: ['health'] });

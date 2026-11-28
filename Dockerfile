@@ -31,8 +31,11 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 RUN pnpm --filter @leads-router/router prisma:generate \
   && pnpm --filter @leads-router/common build \
   && pnpm --filter @leads-router/gateway build \
-  && pnpm --filter @leads-router/router build \
-  && pnpm --filter @leads-router/frontend build
+  && pnpm --filter @leads-router/router build
+
+ARG VITE_GOOGLE_CAPTCHA_SITE_KEY
+ARG VITE_YANDEX_CAPTCHA_SITE_KEY
+RUN pnpm --filter @leads-router/frontend build
 
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
   --mount=type=cache,id=pnpm-metadata,target=/root/.cache/pnpm \

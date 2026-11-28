@@ -106,6 +106,9 @@ services:
   frontend:
     build:
       target: frontend
+      args:
+        VITE_GOOGLE_CAPTCHA_SITE_KEY: '${VITE_GOOGLE_CAPTCHA_SITE_KEY:-}'
+        VITE_YANDEX_CAPTCHA_SITE_KEY: '${VITE_YANDEX_CAPTCHA_SITE_KEY:-}'
     restart: unless-stopped
     ports:
       - '${FRONTEND_FORWARD_PORT:-5173}:8080'

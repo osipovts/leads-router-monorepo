@@ -2,6 +2,7 @@ import { applyDecorators } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiExtraModels,
+  ApiForbiddenResponse,
   ApiServiceUnavailableResponse,
   ApiTooManyRequestsResponse,
   getSchemaPath,
@@ -41,6 +42,18 @@ export function ApiValidationErrorResponse(): MethodDecorator {
                 },
               },
             },
+            missingCaptchaToken: {
+              summary: 'Отсутствует или некорректен заголовок X-Captcha-Token',
+              value: {
+                success: false,
+                error: {
+                  layer: 'PRESENTATION',
+                  module: 'COMMON',
+                  error: 'BadRequestException',
+                  message: 'Captcha token is required',
+                },
+              },
+            },
           },
         },
       },
@@ -66,6 +79,34 @@ export function ApiTooManyRequestsErrorResponse(): MethodDecorator {
                   module: 'COMMON',
                   error: 'ThrottlerException',
                   message: 'ThrottlerException: Too Many Requests',
+                },
+              },
+            },
+          },
+        },
+      },
+    }),
+  );
+}
+
+export function ApiCaptchaFailedErrorResponse(): MethodDecorator {
+  return applyDecorators(
+    ApiExtraModels(ErrorHttpResponseDto, ErrorDto),
+    ApiForbiddenResponse({
+      description: 'Проверка капчи не пройдена',
+      content: {
+        'application/json': {
+          schema: errorResponseSchema,
+          examples: {
+            captchaFailed: {
+              summary: 'Токен капчи отклонён провайдером',
+              value: {
+                success: false,
+                error: {
+                  layer: 'PRESENTATION',
+                  module: 'COMMON',
+                  error: 'ForbiddenException',
+                  message: 'Captcha verification failed',
                 },
               },
             },
