@@ -1,0 +1,26 @@
+import { isDeliveryEnabled } from '@leads-router/common';
+import type { ConfigType } from '@nestjs/config';
+import { registerAs } from '@nestjs/config';
+import z from 'zod';
+
+const emailDeliveryConfigSchema = z.object({
+  EMAIL_LEAD_DELIVERY_ENABLED: z.stringbool(),
+  EMAIL_LEAD_DELIVERY_TO: z.string().trim().pipe(z.email()),
+});
+
+const EMAIL_DELIVERY_CONFIG = 'EMAIL_DELIVERY_CONFIG';
+
+export const emailDeliveryConfig = registerAs(EMAIL_DELIVERY_CONFIG, () => {
+  if (!isDeliveryEnabled(process.env.EMAIL_LEAD_DELIVERY_ENABLED)) {
+    return { enabled: false, to: '' };
+  }
+
+  const env = emailDeliveryConfigSchema.parse(process.env);
+
+  return {
+    enabled: env.EMAIL_LEAD_DELIVERY_ENABLED,
+    to: env.EMAIL_LEAD_DELIVERY_TO,
+  };
+});
+
+export type EmailDeliveryConfig = ConfigType<typeof emailDeliveryConfig>;

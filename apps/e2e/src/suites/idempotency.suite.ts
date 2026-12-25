@@ -1,8 +1,8 @@
 import { Channel, generateLeadId, LeadEntity } from '@leads-router/common';
 import request from 'supertest';
 
-import { BullmqQueueService } from '../../../gateway/src/leads-module/infrastructure/queue/bullmq-queue.service';
-import { type LeadsQueueConfig, leadsQueueConfig } from '../../../gateway/src/leads-module/leads.config';
+import { BullmqQueueService } from '../../../gateway/src/leads/infrastructure/queue/bullmq-queue.service';
+import { type LeadsQueueConfig, leadsQueueConfig } from '../../../gateway/src/leads/leads.config';
 import type { E2eEnvironment } from '../support/environment';
 import { waitFor } from '../support/wait-for';
 

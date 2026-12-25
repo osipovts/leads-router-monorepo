@@ -1,10 +1,10 @@
 import { Logger } from '@nestjs/common';
 
-import { EmailClient } from '../../../router/src/leads-module/infrastructure/delivery/email-lead-delivery/email-client/email.client';
+import { EmailClient } from '../../../router/src/leads/infrastructure/delivery/email/email.client';
 import {
   type EmailClientConfig,
   emailClientConfig,
-} from '../../../router/src/leads-module/infrastructure/delivery/email-lead-delivery/email-client/email-client.config';
+} from '../../../router/src/leads/infrastructure/delivery/email/email-client.config';
 import type { E2eEnvironment } from '../support/environment';
 import { waitFor } from '../support/wait-for';
 

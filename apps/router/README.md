@@ -1,8 +1,8 @@
 # Router
 
 Каждый адаптер доставки лидов это отдельный NestJS-модуль в
-`src/leads-module/infrastructure/delivery/<канал>-lead-delivery/`. Инфраструктурные детали (SDK, драйверы) скрыты в
-client-подмодулях (`http-client/`, `telegram-client/`, `database-client/`, `email-client/`) соответствующего адаптера.
+`src/leads/infrastructure/delivery/<канал>/`. Инфраструктурные детали (SDK, драйверы) скрыты в
+файлах `*.client.ts` соответствующего адаптера.
 
 ## Канал console
 

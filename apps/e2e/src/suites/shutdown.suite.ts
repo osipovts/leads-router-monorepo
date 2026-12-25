@@ -1,8 +1,8 @@
 import { Channel, generateLeadId, LeadEntity } from '@leads-router/common';
 import request from 'supertest';
 
-import { SendLeadUseCase } from '../../../router/src/leads-module/application/use-cases/send-lead.use-case';
-import { LeadsProcessor } from '../../../router/src/leads-module/presentation/queue/leads.processor';
+import { SendLeadUseCase } from '../../../router/src/leads/application/use-cases/send-lead.use-case';
+import { LeadsProcessor } from '../../../router/src/leads/presentation/queue/leads.processor';
 import type { E2eEnvironment } from '../support/environment';
 import { waitFor } from '../support/wait-for';
 

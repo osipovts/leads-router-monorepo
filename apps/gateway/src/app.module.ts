@@ -10,7 +10,7 @@ import { RedisThrottlerStorage } from './common/infrastructure/redis-throttler.s
 import { RedisThrottlerStorageModule } from './common/infrastructure/redis-throttler-storage.module';
 import { swaggerConfig } from './common/infrastructure/swagger.config';
 import { type ThrottlerConfig, throttlerConfig } from './common/infrastructure/throttler.config';
-import { LeadsModule } from './leads-module/leads.module';
+import { LeadsModule } from './leads/leads.module';
 
 @Module({
   imports: [

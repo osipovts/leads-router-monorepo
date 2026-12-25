@@ -4,11 +4,11 @@ import { generateLeadId, LeadEntity } from '@leads-router/common';
 import request from 'supertest';
 
 import {
-  type HttpLeadDeliveryConfig,
-  httpLeadDeliveryConfig,
-} from '../../../router/src/leads-module/infrastructure/delivery/http-lead-delivery/http-lead-delivery.config';
-import { TelegramLeadDeliveryAdapter } from '../../../router/src/leads-module/infrastructure/delivery/telegram-lead-delivery/telegram-lead-delivery.adapter';
-import { LeadsProcessor } from '../../../router/src/leads-module/presentation/queue/leads.processor';
+  type HttpDeliveryConfig,
+  httpDeliveryConfig,
+} from '../../../router/src/leads/infrastructure/delivery/http/http-delivery.config';
+import { TelegramDeliveryAdapter } from '../../../router/src/leads/infrastructure/delivery/telegram/telegram-delivery.adapter';
+import { LeadsProcessor } from '../../../router/src/leads/presentation/queue/leads.processor';
 import type { E2eEnvironment } from '../support/environment';
 import { startHttpSink } from '../support/http-sink';
 import { waitFor } from '../support/wait-for';
@@ -20,7 +20,7 @@ export function routerWorkerSuite(env: () => E2eEnvironment): void {
 
       // Канал включён глобально, поэтому адаптер отключается точечно:
       // тест проверяет пропуск лида в use-case, а не чтение конфига
-      const enabled = jest.spyOn(TelegramLeadDeliveryAdapter.prototype, 'enabled', 'get').mockReturnValue(false);
+      const enabled = jest.spyOn(TelegramDeliveryAdapter.prototype, 'enabled', 'get').mockReturnValue(false);
 
       try {
         // Verbose-лог не содержит идентификатора лида, поэтому тест фиксирует счётчик
@@ -57,7 +57,7 @@ export function routerWorkerSuite(env: () => E2eEnvironment): void {
 
       await waitForQueueIdle();
       const slow = await startHttpSink({ delayMs: 700 });
-      const config = routerApp.get<HttpLeadDeliveryConfig>(httpLeadDeliveryConfig.KEY);
+      const config = routerApp.get<HttpDeliveryConfig>(httpDeliveryConfig.KEY);
       const endpoints = config.endpoints;
       const processor = routerApp.get(LeadsProcessor);
       processor.worker.concurrency = 2;

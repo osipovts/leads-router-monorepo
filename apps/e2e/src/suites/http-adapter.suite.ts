@@ -3,9 +3,9 @@ import { Logger } from '@nestjs/common';
 import request from 'supertest';
 
 import {
-  type HttpLeadDeliveryConfig,
-  httpLeadDeliveryConfig,
-} from '../../../router/src/leads-module/infrastructure/delivery/http-lead-delivery/http-lead-delivery.config';
+  type HttpDeliveryConfig,
+  httpDeliveryConfig,
+} from '../../../router/src/leads/infrastructure/delivery/http/http-delivery.config';
 import type { E2eEnvironment } from '../support/environment';
 import { startHttpSink } from '../support/http-sink';
 import { waitFor } from '../support/wait-for';
@@ -20,7 +20,7 @@ export function httpAdapterSuite(env: () => E2eEnvironment): void {
       const failing = await startHttpSink({
         respond: (): { status: number } => ({ status: ++calls === 1 ? 503 : 200 }),
       });
-      const config = routerApp.get<HttpLeadDeliveryConfig>(httpLeadDeliveryConfig.KEY);
+      const config = routerApp.get<HttpDeliveryConfig>(httpDeliveryConfig.KEY);
       const endpoints = config.endpoints;
       const errors = jest.spyOn(Logger.prototype, 'error').mockImplementation((): void => undefined);
       const lead = new LeadEntity(generateLeadId(), 'HTTP retry', 'http-retry@test.local', 'hello');
@@ -59,7 +59,7 @@ export function httpAdapterSuite(env: () => E2eEnvironment): void {
 
       await waitForQueueIdle();
       const failing = await startHttpSink({ respond: (): { status: number } => ({ status: 400 }) });
-      const config = routerApp.get<HttpLeadDeliveryConfig>(httpLeadDeliveryConfig.KEY);
+      const config = routerApp.get<HttpDeliveryConfig>(httpDeliveryConfig.KEY);
       const endpoints = config.endpoints;
       const errors = jest.spyOn(Logger.prototype, 'error').mockImplementation((): void => undefined);
       const lead = new LeadEntity(generateLeadId(), 'HTTP rejected', 'http-rejected@test.local', 'hello');
@@ -83,7 +83,7 @@ export function httpAdapterSuite(env: () => E2eEnvironment): void {
       const { gatewayApp, routerApp, settledHttpJob, waitForQueueIdle } = env();
 
       await waitForQueueIdle();
-      const config = routerApp.get<HttpLeadDeliveryConfig>(httpLeadDeliveryConfig.KEY);
+      const config = routerApp.get<HttpDeliveryConfig>(httpDeliveryConfig.KEY);
       const endpoints = config.endpoints;
       const errors = jest.spyOn(Logger.prototype, 'error').mockImplementation((): void => undefined);
       const lead = new LeadEntity(generateLeadId(), 'HTTP network', 'http-network@test.local', 'hello');
@@ -109,7 +109,7 @@ export function httpAdapterSuite(env: () => E2eEnvironment): void {
       const oversized = await startHttpSink({
         respond: (): { status: number; body: string } => ({ status: 200, body: 'x'.repeat(70_000) }),
       });
-      const config = routerApp.get<HttpLeadDeliveryConfig>(httpLeadDeliveryConfig.KEY);
+      const config = routerApp.get<HttpDeliveryConfig>(httpDeliveryConfig.KEY);
       const endpoints = config.endpoints;
       const errors = jest.spyOn(Logger.prototype, 'error').mockImplementation((): void => undefined);
       const lead = new LeadEntity(generateLeadId(), 'HTTP size', 'http-size@test.local', 'hello');

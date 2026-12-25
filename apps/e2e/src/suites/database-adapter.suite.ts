@@ -5,7 +5,7 @@ import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
 import request from 'supertest';
 
-import { DatabaseClient } from '../../../router/src/leads-module/infrastructure/delivery/database-lead-delivery/database-client/database.client';
+import { DatabaseClient } from '../../../router/src/leads/infrastructure/delivery/database/database.client';
 import type { E2eEnvironment } from '../support/environment';
 import { sleep, waitFor } from '../support/wait-for';
 
