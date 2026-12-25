@@ -28,6 +28,6 @@ import { YandexSmartCaptchaVerifier } from './verifiers/yandex-smartcaptcha.veri
     ResilientCaptchaService,
     CaptchaGuard,
   ],
-  exports: [CaptchaGuard],
+  exports: [CaptchaGuard, ResilientCaptchaService, ConfigModule],
 })
 export class CaptchaModule {}

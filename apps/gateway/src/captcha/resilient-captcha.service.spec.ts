@@ -1,7 +1,19 @@
-import { BadRequestException, type ExecutionContext, ForbiddenException, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  type ExecutionContext,
+  ForbiddenException,
+  Logger,
+  Module,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { Test } from '@nestjs/testing';
 
 import type { CaptchaConfig } from './captcha.config';
 import { CaptchaGuard } from './captcha.guard';
+import { CaptchaModule } from './captcha.module';
 import { CAPTCHA_TOKEN_HEADER, type CaptchaVerifier } from './captcha-verifier.interface';
 import {
   CAPTCHA_CIRCUIT_COOLDOWN_MS,
@@ -162,6 +174,33 @@ describe('ResilientCaptchaService & CaptchaGuard', () => {
       const guard = new CaptchaGuard(googleConfig, service);
 
       await expect(guard.canActivate(makeContext({ [CAPTCHA_TOKEN_HEADER]: 'valid-token' }))).resolves.toBe(true);
+    });
+  });
+
+  describe('CaptchaModule DI', () => {
+    @Controller('test-captcha')
+    class TestCaptchaController {
+      @Post()
+      @UseGuards(CaptchaGuard)
+      handle(): string {
+        return 'ok';
+      }
+    }
+
+    @Module({
+      imports: [CaptchaModule],
+      controllers: [TestCaptchaController],
+    })
+    class ConsumerModule {}
+
+    it('exports all dependencies required by @UseGuards(CaptchaGuard) in consumer modules', async () => {
+      const moduleRef = await Test.createTestingModule({
+        imports: [ConfigModule.forRoot(), ConsumerModule],
+      }).compile();
+
+      await moduleRef.init();
+      expect(moduleRef.get(CaptchaGuard)).toBeInstanceOf(CaptchaGuard);
+      await moduleRef.close();
     });
   });
 });

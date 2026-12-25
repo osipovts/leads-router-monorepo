@@ -44,6 +44,10 @@ export class RedisThrottlerStorage implements ThrottlerStorage, OnApplicationShu
     this.redis.on('error', (): void => undefined);
   }
 
+  isReady(): boolean {
+    return this.redis.status === 'ready';
+  }
+
   async increment(
     key: string,
     ttl: number,

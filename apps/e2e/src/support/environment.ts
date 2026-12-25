@@ -14,6 +14,7 @@ import request from 'supertest';
 import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
 
 import { AppModule as GatewayAppModule } from '../../../gateway/src/app.module';
+import { RedisThrottlerStorage } from '../../../gateway/src/common/infrastructure/redis-throttler.storage';
 import { HttpExceptionFilter } from '../../../gateway/src/common/presentation/http/http-exception.filter';
 import { HttpLoggingInterceptor } from '../../../gateway/src/common/presentation/http/http-logging.interceptor';
 import { HttpValidationPipe } from '../../../gateway/src/common/presentation/http/http-validation.pipe';
@@ -68,6 +69,12 @@ export const startGateway = async (): Promise<INestApplication<HttpServer>> => {
   app.useGlobalPipes(new HttpValidationPipe());
   // Общий сервер остаётся открытым до afterAll, в том числе для параллельных запросов supertest.
   await app.listen(0, '127.0.0.1');
+
+  const queue = app.get<Queue<SendLeadJob>>(getQueueToken(QUEUES.LEADS.QUEUE_NAME));
+  await queue.waitUntilReady();
+
+  const throttlerStorage = app.get(RedisThrottlerStorage);
+  await waitFor(() => (throttlerStorage.isReady() ? true : null));
 
   return app;
 };
