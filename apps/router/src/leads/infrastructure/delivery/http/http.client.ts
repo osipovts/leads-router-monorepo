@@ -1,10 +1,11 @@
-import { Inject, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { AxiosInstance, Method } from 'axios';
 import axios from 'axios';
 
 import { type HttpClientConfig, httpClientConfig } from './http-client.config';
 import { redactUrl } from './redact-url';
 
+@Injectable()
 export class HttpClient {
   private readonly logger = new Logger(HttpClient.name);
   private readonly client: AxiosInstance;
@@ -27,14 +28,14 @@ export class HttpClient {
     const method: Method = 'POST';
     const startedAt = Date.now();
     const loggedUrl = redactUrl(url);
-    this.logger.debug(`-> ${method} ${loggedUrl}`);
+    this.logger.debug(`--> ${method} ${loggedUrl}`);
 
     try {
       const response = await this.client.request<TResponse>({ method, url, data });
 
       const duration = Date.now() - startedAt;
 
-      this.logger.debug(`<- ${method} ${loggedUrl} ${response.status.toString()} (${duration.toString()}ms)`);
+      this.logger.debug(`<-- ${method} ${loggedUrl} ${response.status.toString()} (${duration.toString()}ms)`);
 
       return response.data;
     } catch (error) {
@@ -50,7 +51,7 @@ export class HttpClient {
     if (axios.isAxiosError(error)) {
       const status = error.response?.status;
       this.logger.error(
-        `<- ${method} ${url} ${status?.toString() ?? String(error)} duration=${duration.toString()}ms`,
+        `<-- ${method} ${url} ${status?.toString() ?? String(error)} duration=${duration.toString()}ms`,
         { code: error.code, status },
       );
 
@@ -58,7 +59,7 @@ export class HttpClient {
     }
 
     this.logger.error(
-      `<- ${method} ${url} UNKNOWN ERROR duration=${duration.toString()}ms`,
+      `<-- ${method} ${url} UNKNOWN ERROR duration=${duration.toString()}ms`,
       error instanceof Error ? error.message : String(error),
     );
   }

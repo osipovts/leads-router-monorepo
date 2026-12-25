@@ -1,8 +1,9 @@
-import { Inject, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Bot } from 'node-telegram-bot-api';
 
 import { type TelegramClientConfig, telegramClientConfig } from './telegram-client.config';
 
+@Injectable()
 export class TelegramClient {
   private readonly logger = new Logger(TelegramClient.name);
   private _bot: Bot | undefined;

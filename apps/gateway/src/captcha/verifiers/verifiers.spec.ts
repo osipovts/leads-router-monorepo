@@ -1,5 +1,5 @@
-import { GoogleRecaptchaV3Verifier } from '../verifiers/google-recaptcha-v3.verifier';
-import { YandexSmartCaptchaVerifier } from '../verifiers/yandex-smartcaptcha.verifier';
+import { GoogleRecaptchaV3Verifier } from './google-recaptcha-v3.verifier';
+import { YandexSmartCaptchaVerifier } from './yandex-smartcaptcha.verifier';
 
 function mockJsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {

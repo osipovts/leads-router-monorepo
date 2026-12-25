@@ -1,4 +1,4 @@
-import { captchaConfig } from '../captcha.config';
+import { captchaConfig } from './captcha.config';
 
 describe('captchaConfig', () => {
   const originalEnv = process.env;

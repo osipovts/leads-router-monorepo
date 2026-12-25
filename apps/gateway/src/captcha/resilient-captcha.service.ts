@@ -23,13 +23,11 @@ export class ResilientCaptchaService {
     }
 
     if (Date.now() < this.openUntil) {
-      this.logger.warn(
-        JSON.stringify({
-          event: 'captcha_fail_open',
-          provider: this.config.provider,
-          reason: 'circuit_open',
-        }),
-      );
+      this.logger.warn({
+        event: 'captcha_fail_open',
+        provider: this.config.provider,
+        reason: 'circuit_open',
+      });
       return { allowed: true };
     }
 
@@ -49,39 +47,35 @@ export class ResilientCaptchaService {
         this.openUntil = 0;
       }
 
-      this.logger.warn(
-        JSON.stringify({
-          event: 'captcha_rejected',
-          provider: this.config.provider,
-          reason: result.reason,
-          score: result.score,
-          errorCodes: result.errorCodes,
-          durationMs,
-        }),
-      );
+      this.logger.warn({
+        event: 'captcha_rejected',
+        provider: this.config.provider,
+        reason: result.reason,
+        score: result.score,
+        errorCodes: result.errorCodes,
+        durationMs,
+      });
       return { allowed: false };
     }
 
     this.failures += 1;
     if (this.failures >= CAPTCHA_FAILURE_THRESHOLD) {
       this.openUntil = Date.now() + CAPTCHA_CIRCUIT_COOLDOWN_MS;
-      this.logger.warn(
-        JSON.stringify({
-          event: 'captcha_circuit_opened',
-          provider: this.config.provider,
-          failures: this.failures,
-          cooldownMs: CAPTCHA_CIRCUIT_COOLDOWN_MS,
-        }),
-      );
+      this.logger.warn({
+        event: 'captcha_circuit_opened',
+        provider: this.config.provider,
+        failures: this.failures,
+        cooldownMs: CAPTCHA_CIRCUIT_COOLDOWN_MS,
+      });
     }
 
-    const logPayload = JSON.stringify({
+    const logPayload = {
       event: 'captcha_fail_open',
       provider: this.config.provider,
       reason: result.reason,
       httpStatus: result.httpStatus,
       durationMs,
-    });
+    };
 
     if (result.httpStatus === 401 || result.httpStatus === 403) {
       this.logger.error(logPayload);

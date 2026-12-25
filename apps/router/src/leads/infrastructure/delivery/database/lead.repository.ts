@@ -1,10 +1,11 @@
 import type { LeadEntity } from '@leads-router/common';
-import { Inject, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { Prisma } from '../../../../common/infrastructure/prisma/generated/client';
 import { PrismaRepository } from '../../../../common/infrastructure/prisma/prisma.repository';
 import { PrismaService } from '../../../../common/infrastructure/prisma/prisma.service';
 
+@Injectable()
 export class LeadRepository extends PrismaRepository {
   private readonly logger = new Logger(LeadRepository.name);
 

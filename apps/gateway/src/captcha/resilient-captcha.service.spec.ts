@@ -1,13 +1,13 @@
 import { BadRequestException, type ExecutionContext, ForbiddenException, Logger } from '@nestjs/common';
 
-import type { CaptchaConfig } from '../captcha.config';
-import { CaptchaGuard } from '../captcha.guard';
-import { CAPTCHA_TOKEN_HEADER, type CaptchaVerifier } from '../captcha-verifier.interface';
+import type { CaptchaConfig } from './captcha.config';
+import { CaptchaGuard } from './captcha.guard';
+import { CAPTCHA_TOKEN_HEADER, type CaptchaVerifier } from './captcha-verifier.interface';
 import {
   CAPTCHA_CIRCUIT_COOLDOWN_MS,
   CAPTCHA_FAILURE_THRESHOLD,
   ResilientCaptchaService,
-} from '../resilient-captcha.service';
+} from './resilient-captcha.service';
 
 function makeContext(headers: Record<string, string | undefined>, ip = '127.0.0.1'): ExecutionContext {
   const notImplemented = (): never => {
@@ -21,7 +21,7 @@ function makeContext(headers: Record<string, string | undefined>, ip = '127.0.0.
     getArgByIndex: notImplemented,
     switchToRpc: notImplemented,
     switchToWs: notImplemented,
-    getType: () => 'http',
+    getType: notImplemented,
     switchToHttp: () => ({
       getRequest: jest.fn().mockReturnValue({ headers, ip }),
       getResponse: notImplemented,
@@ -69,9 +69,10 @@ describe('ResilientCaptchaService & CaptchaGuard', () => {
       const service = new ResilientCaptchaService(googleConfig, verifier);
 
       await expect(service.verify('secret-user-token', '127.0.0.1')).resolves.toEqual({ allowed: false });
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('"event":"captcha_rejected"'));
-      expect(warnSpy).not.toHaveBeenCalledWith(expect.stringContaining('secret-user-token'));
-      expect(warnSpy).not.toHaveBeenCalledWith(expect.stringContaining('super-secret'));
+      expect(warnSpy).toHaveBeenCalledWith(expect.objectContaining({ event: 'captcha_rejected' }));
+      const loggedJson = JSON.stringify(warnSpy.mock.calls);
+      expect(loggedJson).not.toContain('secret-user-token');
+      expect(loggedJson).not.toContain('super-secret');
     });
 
     it('fails open on provider_error and logs error on 401/403', async () => {
@@ -81,7 +82,7 @@ describe('ResilientCaptchaService & CaptchaGuard', () => {
       const service = new ResilientCaptchaService(googleConfig, verifier);
 
       await expect(service.verify('tok', '127.0.0.1')).resolves.toEqual({ allowed: true });
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('"event":"captcha_fail_open"'));
+      expect(errorSpy).toHaveBeenCalledWith(expect.objectContaining({ event: 'captcha_fail_open' }));
     });
 
     it('opens circuit after threshold failures and resets after cooldown', async () => {
@@ -95,12 +96,12 @@ describe('ResilientCaptchaService & CaptchaGuard', () => {
         await expect(service.verify('tok', '127.0.0.1')).resolves.toEqual({ allowed: true });
       }
       expect(verifyMock).toHaveBeenCalledTimes(CAPTCHA_FAILURE_THRESHOLD);
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('"event":"captcha_circuit_opened"'));
+      expect(warnSpy).toHaveBeenCalledWith(expect.objectContaining({ event: 'captcha_circuit_opened' }));
 
       // Circuit is open: verifier must not be called
       await expect(service.verify('tok', '127.0.0.1')).resolves.toEqual({ allowed: true });
       expect(verifyMock).toHaveBeenCalledTimes(CAPTCHA_FAILURE_THRESHOLD);
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('"reason":"circuit_open"'));
+      expect(warnSpy).toHaveBeenCalledWith(expect.objectContaining({ reason: 'circuit_open' }));
 
       // After cooldown, verifier is called again and a pass resets failures
       now += CAPTCHA_CIRCUIT_COOLDOWN_MS + 1;
@@ -127,7 +128,7 @@ describe('ResilientCaptchaService & CaptchaGuard', () => {
       await expect(guard.canActivate(makeContext({ [CAPTCHA_TOKEN_HEADER]: '   ' }))).rejects.toThrow(
         BadRequestException,
       );
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('"reason":"missing_token"'));
+      expect(warnSpy).toHaveBeenCalledWith(expect.objectContaining({ reason: 'missing_token' }));
     });
 
     it('throws 400 when token exceeds 4096 bytes or contains non-ASCII', async () => {
@@ -140,7 +141,7 @@ describe('ResilientCaptchaService & CaptchaGuard', () => {
       await expect(guard.canActivate(makeContext({ [CAPTCHA_TOKEN_HEADER]: 'токен' }))).rejects.toThrow(
         BadRequestException,
       );
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('"reason":"invalid_token_format"'));
+      expect(warnSpy).toHaveBeenCalledWith(expect.objectContaining({ reason: 'invalid_token_format' }));
     });
 
     it('throws 403 when verifier rejects token', async () => {

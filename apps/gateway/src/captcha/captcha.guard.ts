@@ -36,24 +36,20 @@ export class CaptchaGuard implements CanActivate {
     const token = typeof headerValue === 'string' ? headerValue.trim() : '';
 
     if (token.length === 0) {
-      this.logger.warn(
-        JSON.stringify({
-          event: 'captcha_rejected',
-          provider: this.config.provider,
-          reason: 'missing_token',
-        }),
-      );
+      this.logger.warn({
+        event: 'captcha_rejected',
+        provider: this.config.provider,
+        reason: 'missing_token',
+      });
       throw new BadRequestException('Captcha token is required');
     }
 
     if (Buffer.byteLength(token, 'utf8') > MAX_TOKEN_BYTES || !PRINTABLE_ASCII_REGEX.test(token)) {
-      this.logger.warn(
-        JSON.stringify({
-          event: 'captcha_rejected',
-          provider: this.config.provider,
-          reason: 'invalid_token_format',
-        }),
-      );
+      this.logger.warn({
+        event: 'captcha_rejected',
+        provider: this.config.provider,
+        reason: 'invalid_token_format',
+      });
       throw new BadRequestException('Invalid captcha token format');
     }
 

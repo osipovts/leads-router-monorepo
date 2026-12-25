@@ -1,8 +1,9 @@
-import { Inject, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { createTransport, type Transporter } from 'nodemailer';
 
 import { type EmailClientConfig, emailClientConfig } from './email-client.config';
 
+@Injectable()
 export class EmailClient {
   private readonly logger = new Logger(EmailClient.name);
   private readonly transporter: Transporter;

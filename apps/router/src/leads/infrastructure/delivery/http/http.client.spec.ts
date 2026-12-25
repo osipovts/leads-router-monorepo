@@ -56,7 +56,7 @@ describe('HttpClient', (): void => {
 
       await expect(client.post('http://sink.test/leads', {})).rejects.toBe(error);
       expect(loggerError).toHaveBeenCalledWith(
-        expect.stringContaining(`<- POST ${redactUrl('http://sink.test/leads')} 503`),
+        expect.stringContaining(`<-- POST ${redactUrl('http://sink.test/leads')} 503`),
         {
           code: AxiosError.ERR_BAD_RESPONSE,
           status: 503,
@@ -70,7 +70,7 @@ describe('HttpClient', (): void => {
 
       await expect(client.post('http://sink.test/leads', {})).rejects.toBe(error);
       expect(loggerError).toHaveBeenCalledWith(
-        expect.stringContaining(`<- POST ${redactUrl('http://sink.test/leads')} AxiosError: connect ECONNREFUSED`),
+        expect.stringContaining(`<-- POST ${redactUrl('http://sink.test/leads')} AxiosError: connect ECONNREFUSED`),
         { code: 'ECONNREFUSED', status: undefined },
       );
     });
@@ -97,7 +97,7 @@ describe('HttpClient', (): void => {
 
       await expect(client.post('http://sink.test/leads', {})).rejects.toBe(error);
       expect(loggerError).toHaveBeenCalledWith(
-        expect.stringContaining(`<- POST ${redactUrl('http://sink.test/leads')} UNKNOWN ERROR`),
+        expect.stringContaining(`<-- POST ${redactUrl('http://sink.test/leads')} UNKNOWN ERROR`),
         'serializer exploded',
       );
     });
