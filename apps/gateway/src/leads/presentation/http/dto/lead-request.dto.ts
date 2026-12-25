@@ -14,22 +14,27 @@ export class LeadRequestDto {
   @IsOptional()
   @IsUUID()
   declare id: string | undefined;
+
   @ApiProperty({ ...LeadEntityValidation.name, pattern: LeadEntityValidation.name.pattern.source })
-  @Matches(LeadEntityValidation.name.pattern, { message: 'name must not contain control characters' })
+  @Matches(LeadEntityValidation.name.pattern, { message: `name ${LeadEntityValidation.name.patternViolation}` })
   @MaxCodePointLength(LeadEntityValidation.name.maxLength)
   @MinLength(LeadEntityValidation.name.minLength)
   @IsString()
   declare name: string;
 
   @ApiProperty({ ...LeadEntityValidation.contact, pattern: LeadEntityValidation.contact.pattern.source })
-  @Matches(LeadEntityValidation.contact.pattern, { message: 'contact must not contain control characters' })
+  @Matches(LeadEntityValidation.contact.pattern, {
+    message: `contact ${LeadEntityValidation.contact.patternViolation}`,
+  })
   @MaxCodePointLength(LeadEntityValidation.contact.maxLength)
   @MinLength(LeadEntityValidation.contact.minLength)
   @IsString()
   declare contact: string;
 
   @ApiProperty({ ...LeadEntityValidation.message, pattern: LeadEntityValidation.message.pattern.source })
-  @Matches(LeadEntityValidation.message.pattern, { message: 'message must not contain control characters' })
+  @Matches(LeadEntityValidation.message.pattern, {
+    message: `message ${LeadEntityValidation.message.patternViolation}`,
+  })
   @MaxCodePointLength(LeadEntityValidation.message.maxLength)
   @MinLength(LeadEntityValidation.message.minLength)
   @IsString()

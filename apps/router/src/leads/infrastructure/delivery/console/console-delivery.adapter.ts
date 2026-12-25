@@ -16,7 +16,7 @@ export class ConsoleDeliveryAdapter implements LeadDeliveryPort {
     return this.config.enabled;
   }
 
-  async send(lead: LeadEntity): Promise<void> {
+  send(lead: LeadEntity): Promise<void> {
     this.logger.log(`Incoming lead: ${lead.toString()}`);
     return Promise.resolve();
   }

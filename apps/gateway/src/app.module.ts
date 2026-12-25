@@ -6,6 +6,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule, type ThrottlerModuleOptions } from '@nestjs/throttler';
 
 import { appConfig } from './app.config';
+import { redisConnectionOptions } from './common/infrastructure/redis-connection.options';
 import { RedisThrottlerStorage } from './common/infrastructure/redis-throttler.storage';
 import { RedisThrottlerStorageModule } from './common/infrastructure/redis-throttler-storage.module';
 import { swaggerConfig } from './common/infrastructure/swagger.config';
@@ -27,13 +28,7 @@ import { LeadsModule } from './leads/leads.module';
       imports: [ConfigModule.forFeature(bullmqConfig)],
       inject: [bullmqConfig.KEY],
       useFactory: (config: BullmqConfig): BullRootModuleOptions => ({
-        connection: {
-          ...config.connection,
-          enableOfflineQueue: false,
-          maxRetriesPerRequest: 1,
-          connectTimeout: 5_000,
-          commandTimeout: 5_000,
-        },
+        connection: redisConnectionOptions(config),
       }),
     }),
     LeadsModule,

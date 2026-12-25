@@ -24,13 +24,13 @@ describe('HttpClient', (): void => {
   });
 
   describe('post', (): void => {
-    let request: jest.SpiedFunction<InstanceType<typeof Axios>['request']>;
+    let request: jest.SpiedFunction<InstanceType<typeof Axios>['post']>;
     let loggerError: jest.SpiedFunction<Logger['error']>;
     let client: HttpClient;
 
     beforeEach((): void => {
       // Экземпляр axios связывает методы прототипа при создании, поэтому подмена — до new HttpClient
-      request = jest.spyOn(Axios.prototype, 'request');
+      request = jest.spyOn(Axios.prototype, 'post');
       loggerError = jest.spyOn(Logger.prototype, 'error').mockImplementation((): void => undefined);
       jest.spyOn(Logger.prototype, 'debug').mockImplementation((): void => undefined);
       client = new HttpClient({ timeoutMs: 10_000 });
@@ -40,7 +40,7 @@ describe('HttpClient', (): void => {
       request.mockResolvedValue({ status: 200, data: { ok: true } });
 
       await expect(client.post('http://sink.test/leads', { id: 'lead' })).resolves.toEqual({ ok: true });
-      expect(request).toHaveBeenCalledWith({ method: 'POST', url: 'http://sink.test/leads', data: { id: 'lead' } });
+      expect(request).toHaveBeenCalledWith('http://sink.test/leads', { id: 'lead' });
     });
 
     it('rethrows an HTTP error response and logs its status', async (): Promise<void> => {

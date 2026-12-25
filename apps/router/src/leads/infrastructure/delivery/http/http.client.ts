@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { AxiosInstance, Method } from 'axios';
+import type { AxiosInstance } from 'axios';
 import axios from 'axios';
 
 import { type HttpClientConfig, httpClientConfig } from './http-client.config';
@@ -25,41 +25,40 @@ export class HttpClient {
   }
 
   async post<TResponse>(url: string, data: unknown): Promise<TResponse> {
-    const method: Method = 'POST';
     const startedAt = Date.now();
     const loggedUrl = redactUrl(url);
-    this.logger.debug(`--> ${method} ${loggedUrl}`);
+    this.logger.debug(`--> POST ${loggedUrl}`);
 
     try {
-      const response = await this.client.request<TResponse>({ method, url, data });
+      const response = await this.client.post<TResponse>(url, data);
 
       const duration = Date.now() - startedAt;
 
-      this.logger.debug(`<-- ${method} ${loggedUrl} ${response.status.toString()} (${duration.toString()}ms)`);
+      this.logger.debug(`<-- POST ${loggedUrl} ${response.status.toString()} (${duration.toString()}ms)`);
 
       return response.data;
     } catch (error) {
       const duration = Date.now() - startedAt;
 
-      this.logError(method, loggedUrl, duration, error);
+      this.logError(loggedUrl, duration, error);
 
       throw error;
     }
   }
 
-  private logError(method: Method, url: string, duration: number, error: unknown): void {
+  private logError(url: string, duration: number, error: unknown): void {
     if (axios.isAxiosError(error)) {
       const status = error.response?.status;
-      this.logger.error(
-        `<-- ${method} ${url} ${status?.toString() ?? String(error)} duration=${duration.toString()}ms`,
-        { code: error.code, status },
-      );
+      this.logger.error(`<-- POST ${url} ${status?.toString() ?? String(error)} duration=${duration.toString()}ms`, {
+        code: error.code,
+        status,
+      });
 
       return;
     }
 
     this.logger.error(
-      `<-- ${method} ${url} UNKNOWN ERROR duration=${duration.toString()}ms`,
+      `<-- POST ${url} UNKNOWN ERROR duration=${duration.toString()}ms`,
       error instanceof Error ? error.message : String(error),
     );
   }

@@ -4,6 +4,7 @@ import type { ThrottlerStorage } from '@nestjs/throttler';
 import { Redis } from 'ioredis';
 
 import { RateLimiterUnavailableException } from './rate-limiter-unavailable.exception';
+import { redisConnectionOptions } from './redis-connection.options';
 
 type ThrottlerStorageRecord = Awaited<ReturnType<ThrottlerStorage['increment']>>;
 
@@ -38,13 +39,7 @@ export class RedisThrottlerStorage implements ThrottlerStorage, OnApplicationShu
 
   constructor(@Inject(bullmqConfig.KEY) config: BullmqConfig) {
     // Те же ограничения, что у соединения очереди: при потере Redis запрос не ждёт его возвращения
-    this.redis = new Redis({
-      ...config.connection,
-      enableOfflineQueue: false,
-      maxRetriesPerRequest: 1,
-      connectTimeout: 5_000,
-      commandTimeout: 5_000,
-    });
+    this.redis = new Redis(redisConnectionOptions(config));
     // Ошибки соединения уже логирует слушатель очереди; без обработчика ioredis пишет их в stderr сам
     this.redis.on('error', (): void => undefined);
   }
