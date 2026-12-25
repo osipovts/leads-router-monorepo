@@ -1,5 +1,4 @@
-import type { PlainObject } from '@leads-router/common';
-import { ExceptionInterface, LayerEnum, ModuleEnum } from '@leads-router/common';
+import { Layer, Module, SerializedException } from '@leads-router/common';
 import { ApiProperty } from '@nestjs/swagger';
 
 /**
@@ -44,12 +43,12 @@ export class SuccessHttpResponseDto<T extends object> extends HttpResponseDto {
 }
 
 // Error response
-export class ErrorDto implements ExceptionInterface {
-  @ApiProperty({ enum: ModuleEnum })
-  declare module: ModuleEnum;
+export class ErrorDto implements SerializedException {
+  @ApiProperty({ enum: Module })
+  declare module: Module;
 
-  @ApiProperty({ enum: LayerEnum })
-  declare layer: LayerEnum;
+  @ApiProperty({ enum: Layer })
+  declare layer: Layer;
 
   @ApiProperty()
   declare error: string;
@@ -58,7 +57,7 @@ export class ErrorDto implements ExceptionInterface {
   declare message: string;
 
   @ApiProperty({ required: false })
-  declare details?: PlainObject;
+  declare details?: Record<string, unknown>;
 }
 
 export class ErrorHttpResponseDto<T extends ErrorDto> extends HttpResponseDto {

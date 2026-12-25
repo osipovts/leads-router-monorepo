@@ -1,14 +1,14 @@
 import { Inject, Logger } from '@nestjs/common';
 import { createTransport, type Transporter } from 'nodemailer';
 
-import { emailClientConfig, type EmailClientConfigType } from './email-client.config';
+import { type EmailClientConfig, emailClientConfig } from './email-client.config';
 
 export class EmailClient {
   private readonly logger = new Logger(EmailClient.name);
   private readonly transporter: Transporter;
   private readonly from: string;
 
-  constructor(@Inject(emailClientConfig.KEY) config: EmailClientConfigType) {
+  constructor(@Inject(emailClientConfig.KEY) config: EmailClientConfig) {
     this.transporter = createTransport({
       host: config.host,
       port: config.port,

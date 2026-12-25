@@ -1,10 +1,10 @@
-import type { ChannelEnum } from '@leads-router/common';
-import { ApplicationException, ModuleEnum } from '@leads-router/common';
+import type { Channel } from '@leads-router/common';
+import { ApplicationException, Module } from '@leads-router/common';
 
 export class UnsupportedLeadChannelException extends ApplicationException {
-  public readonly module = ModuleEnum.LEADS;
+  public readonly module = Module.LEADS;
 
-  constructor(private readonly channel: ChannelEnum) {
+  constructor(private readonly channel: Channel) {
     super();
   }
 

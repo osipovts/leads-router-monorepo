@@ -1,16 +1,16 @@
-import { LayerEnum, ModuleEnum } from './enums';
+import { Layer, Module } from './enums';
 
-export interface ExceptionInterface {
-  layer: LayerEnum;
-  module: ModuleEnum;
+export interface SerializedException {
+  layer: Layer;
+  module: Module;
   error: string;
   message: string;
   details?: Record<string, unknown>;
 }
 
-export abstract class Exception extends Error implements ExceptionInterface {
-  public abstract readonly module: ModuleEnum;
-  public abstract readonly layer: LayerEnum;
+export abstract class Exception extends Error implements SerializedException {
+  public abstract readonly module: Module;
+  public abstract readonly layer: Layer;
   public readonly details?: Record<string, unknown>;
 
   public get error(): string {
@@ -24,7 +24,7 @@ export abstract class Exception extends Error implements ExceptionInterface {
     Object.setPrototypeOf(this, new.target.prototype);
   }
 
-  public toJSON(): ExceptionInterface {
+  public toJSON(): SerializedException {
     return {
       layer: this.layer,
       module: this.module,
@@ -38,12 +38,12 @@ export abstract class Exception extends Error implements ExceptionInterface {
     return `[${this.module} ${this.layer}] ${this.error}: ${this.message}`;
   }
 
-  static toJSON(exception: unknown): ExceptionInterface {
+  static toJSON(exception: unknown): SerializedException {
     return exception instanceof Exception
       ? exception.toJSON()
       : {
-          layer: LayerEnum.UNKNOWN,
-          module: ModuleEnum.UNKNOWN,
+          layer: Layer.UNKNOWN,
+          module: Module.UNKNOWN,
           error: exception instanceof Error ? exception.name : 'InternalServerError',
           message: exception instanceof Error ? exception.message : String(exception),
         };
@@ -51,16 +51,16 @@ export abstract class Exception extends Error implements ExceptionInterface {
 }
 
 export abstract class DomainException extends Exception {
-  public abstract readonly module: ModuleEnum;
-  public readonly layer = LayerEnum.DOMAIN;
+  public abstract readonly module: Module;
+  public readonly layer = Layer.DOMAIN;
 }
 
 export abstract class ApplicationException extends Exception {
-  public abstract readonly module: ModuleEnum;
-  public readonly layer = LayerEnum.APPLICATION;
+  public abstract readonly module: Module;
+  public readonly layer = Layer.APPLICATION;
 }
 
 export abstract class InfrastructureException extends Exception {
-  public abstract readonly module: ModuleEnum;
-  public readonly layer = LayerEnum.INFRASTRUCTURE;
+  public abstract readonly module: Module;
+  public readonly layer = Layer.INFRASTRUCTURE;
 }

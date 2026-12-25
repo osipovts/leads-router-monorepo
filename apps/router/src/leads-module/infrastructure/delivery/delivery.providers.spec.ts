@@ -1,4 +1,4 @@
-import { ChannelEnum, QUEUES } from '@leads-router/common';
+import { Channel, QUEUES } from '@leads-router/common';
 import { BullModule, getQueueToken } from '@nestjs/bullmq';
 import { Test } from '@nestjs/testing';
 
@@ -7,7 +7,7 @@ import { LEAD_DELIVERY_ADAPTERS, type LeadDeliveryPort } from '../../application
 import { LeadsModule } from '../../leads.module';
 import { DELIVERY_ADAPTER_MODULES } from './delivery.providers';
 
-// Реестр адаптеров собирается DI-фабрикой LeadsModule. Инвариант: каждый канал ChannelEnum
+// Реестр адаптеров собирается DI-фабрикой LeadsModule. Инвариант: каждый канал Channel
 // зарегистрирован, поскольку gateway отправляет лиды во все каналы.
 describe('delivery adapter registry', () => {
   const ENV_KEYS: readonly string[] = [
@@ -36,7 +36,7 @@ describe('delivery adapter registry', () => {
   });
 
   it('declares a delivery module for every channel', () => {
-    expect(DELIVERY_ADAPTER_MODULES).toHaveLength(Object.values(ChannelEnum).length);
+    expect(DELIVERY_ADAPTER_MODULES).toHaveLength(Object.values(Channel).length);
   });
 
   it('wires a disabled adapter for every channel without service env', async () => {
@@ -53,9 +53,9 @@ describe('delivery adapter registry', () => {
       .compile();
 
     try {
-      const adapters = testingModule.get<ReadonlyMap<ChannelEnum, LeadDeliveryPort>>(LEAD_DELIVERY_ADAPTERS);
+      const adapters = testingModule.get<ReadonlyMap<Channel, LeadDeliveryPort>>(LEAD_DELIVERY_ADAPTERS);
 
-      expect([...adapters.keys()].sort()).toEqual([...Object.values(ChannelEnum)].sort());
+      expect([...adapters.keys()].sort()).toEqual([...Object.values(Channel)].sort());
       for (const adapter of adapters.values()) {
         expect(adapter.enabled).toBe(false);
       }

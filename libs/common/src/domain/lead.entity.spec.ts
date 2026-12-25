@@ -1,4 +1,4 @@
-import { LayerEnum, ModuleEnum } from '../enums';
+import { Layer, Module } from '../enums';
 import { DomainException } from '../exceptions';
 import { generateLeadId } from '../infrastructure/lead-id.generator';
 import { InvalidLeadException } from './invalid-lead.exception';
@@ -130,12 +130,12 @@ describe('LeadEntity', () => {
       const error = invalidOf({ name: '' });
 
       expect(error).toBeInstanceOf(DomainException);
-      expect(error.layer).toBe(LayerEnum.DOMAIN);
-      expect(error.module).toBe(ModuleEnum.COMMON);
+      expect(error.layer).toBe(Layer.DOMAIN);
+      expect(error.module).toBe(Module.COMMON);
       expect(error.message).toBe('Lead entity fields violate their constraints');
       expect(error.toJSON()).toEqual({
-        layer: LayerEnum.DOMAIN,
-        module: ModuleEnum.COMMON,
+        layer: Layer.DOMAIN,
+        module: Module.COMMON,
         error: 'InvalidLeadException',
         message: 'Lead entity fields violate their constraints',
         details: { violations: { name: 'must be at least 1 character(s) long' } },

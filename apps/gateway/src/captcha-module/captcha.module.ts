@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
-import { captchaConfig, type CaptchaConfigType } from './captcha.config';
+import { type CaptchaConfig, captchaConfig } from './captcha.config';
 import { CaptchaGuard } from './captcha.guard';
 import { CAPTCHA_VERIFIER, type CaptchaVerifier } from './captcha-verifier.interface';
 import { ResilientCaptchaService } from './resilient-captcha.service';
@@ -14,7 +14,7 @@ import { YandexSmartCaptchaVerifier } from './verifiers/yandex-smartcaptcha.veri
     {
       provide: CAPTCHA_VERIFIER,
       inject: [captchaConfig.KEY],
-      useFactory: (config: CaptchaConfigType): CaptchaVerifier | null => {
+      useFactory: (config: CaptchaConfig): CaptchaVerifier | null => {
         switch (config.provider) {
           case 'none':
             return null;

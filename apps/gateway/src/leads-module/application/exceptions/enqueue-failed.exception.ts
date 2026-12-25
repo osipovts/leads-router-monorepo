@@ -1,13 +1,13 @@
-import type { ChannelEnum } from '@leads-router/common';
-import { InfrastructureException, ModuleEnum } from '@leads-router/common';
+import type { Channel } from '@leads-router/common';
+import { InfrastructureException, Module } from '@leads-router/common';
 
 export class EnqueueFailedException extends InfrastructureException {
-  public readonly module = ModuleEnum.LEADS;
+  public readonly module = Module.LEADS;
   public readonly details: Record<string, unknown>;
 
   constructor(
     leadId: string,
-    private readonly failedChannels: readonly ChannelEnum[],
+    private readonly failedChannels: readonly Channel[],
   ) {
     super();
     this.details = { leadId, failedChannels };

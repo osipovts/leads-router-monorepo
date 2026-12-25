@@ -26,4 +26,4 @@ export const httpLeadDeliveryConfig = registerAs(HTTP_LEAD_DELIVERY_CONFIG, () =
   };
 });
 
-export type HttpLeadDeliveryConfigType = ConfigType<typeof httpLeadDeliveryConfig>;
+export type HttpLeadDeliveryConfig = ConfigType<typeof httpLeadDeliveryConfig>;

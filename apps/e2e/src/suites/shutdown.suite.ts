@@ -1,4 +1,4 @@
-import { ChannelEnum, generateLeadId, LeadEntity } from '@leads-router/common';
+import { Channel, generateLeadId, LeadEntity } from '@leads-router/common';
 import request from 'supertest';
 
 import { SendLeadUseCase } from '../../../router/src/leads-module/application/use-cases/send-lead.use-case';
@@ -28,7 +28,7 @@ export function shutdownSuite(env: () => E2eEnvironment): void {
       const sending = jest
         .spyOn(useCase, 'execute')
         .mockImplementation(async (channel, current, checkpoint): Promise<void> => {
-          const target = current.id === lead.id && channel === ChannelEnum.DATABASE;
+          const target = current.id === lead.id && channel === Channel.DATABASE;
           if (target) {
             handling = true;
             await pending;

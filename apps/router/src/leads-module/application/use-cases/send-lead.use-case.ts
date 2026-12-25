@@ -1,4 +1,4 @@
-import type { ChannelEnum, LeadEntity } from '@leads-router/common';
+import type { Channel, LeadEntity } from '@leads-router/common';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { UnsupportedLeadChannelException } from '../exceptions/unsupported-lead-channel.exception';
@@ -10,10 +10,10 @@ export class SendLeadUseCase {
 
   constructor(
     @Inject(LEAD_DELIVERY_ADAPTERS)
-    private readonly deliveryAdapters: ReadonlyMap<ChannelEnum, LeadDeliveryPort>,
+    private readonly deliveryAdapters: ReadonlyMap<Channel, LeadDeliveryPort>,
   ) {}
 
-  async execute(channel: ChannelEnum, lead: LeadEntity, checkpoint: DeliveryCheckpoint): Promise<void> {
+  async execute(channel: Channel, lead: LeadEntity, checkpoint: DeliveryCheckpoint): Promise<void> {
     const adapter = this.deliveryAdapters.get(channel);
 
     if (adapter === undefined) {

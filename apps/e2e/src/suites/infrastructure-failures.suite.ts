@@ -1,4 +1,4 @@
-import { ChannelEnum, generateLeadId, LeadEntity } from '@leads-router/common';
+import { Channel, generateLeadId, LeadEntity } from '@leads-router/common';
 import { Logger } from '@nestjs/common';
 import request from 'supertest';
 
@@ -26,7 +26,7 @@ export function infrastructureFailuresSuite(env: () => E2eEnvironment): void {
         errors.mockRestore();
       }
       await request(gatewayApp.getHttpServer()).post('/api/v1/leads').send(lead).expect(201);
-      expect(await queuedChannels(lead.id)).toEqual(Object.values(ChannelEnum).sort());
+      expect(await queuedChannels(lead.id)).toEqual(Object.values(Channel).sort());
     });
   });
 }

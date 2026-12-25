@@ -1,16 +1,10 @@
-import type { ExceptionInterface } from '@leads-router/common';
-import {
-  ApplicationException,
-  DomainException,
-  InfrastructureException,
-  LayerEnum,
-  ModuleEnum,
-} from '@leads-router/common';
+import type { SerializedException } from '@leads-router/common';
+import { ApplicationException, DomainException, InfrastructureException, Layer, Module } from '@leads-router/common';
 import { HttpException, HttpStatus } from '@nestjs/common';
 
 export interface HttpExceptionMapping {
   status: HttpStatus;
-  error: ExceptionInterface;
+  error: SerializedException;
 }
 
 export function mapHttpException(exception: unknown): HttpExceptionMapping {
@@ -36,8 +30,8 @@ export function mapHttpException(exception: unknown): HttpExceptionMapping {
     return {
       status: exception.getStatus(),
       error: {
-        layer: LayerEnum.PRESENTATION,
-        module: ModuleEnum.COMMON,
+        layer: Layer.PRESENTATION,
+        module: Module.COMMON,
         error: exception.constructor.name,
         message: httpExceptionMessage(exception),
       },
@@ -65,10 +59,10 @@ function httpExceptionMessage(exception: HttpException): string {
   return exception.message;
 }
 
-function internalServerError(): ExceptionInterface {
+function internalServerError(): SerializedException {
   return {
-    layer: LayerEnum.UNKNOWN,
-    module: ModuleEnum.UNKNOWN,
+    layer: Layer.UNKNOWN,
+    module: Module.UNKNOWN,
     error: 'InternalServerError',
     message: 'Internal Server Error',
   };

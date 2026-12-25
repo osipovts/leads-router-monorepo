@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 
-import { captchaConfig, type CaptchaConfigType } from './captcha.config';
+import { type CaptchaConfig, captchaConfig } from './captcha.config';
 import { CAPTCHA_TOKEN_HEADER } from './captcha-verifier.interface';
 import { ResilientCaptchaService } from './resilient-captcha.service';
 
@@ -21,7 +21,7 @@ export class CaptchaGuard implements CanActivate {
   private readonly logger = new Logger(CaptchaGuard.name);
 
   constructor(
-    @Inject(captchaConfig.KEY) private readonly config: CaptchaConfigType,
+    @Inject(captchaConfig.KEY) private readonly config: CaptchaConfig,
     private readonly resilientCaptchaService: ResilientCaptchaService,
   ) {}
 

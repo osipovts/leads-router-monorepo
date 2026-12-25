@@ -2,8 +2,8 @@ import { Logger } from '@nestjs/common';
 
 import { EmailClient } from '../../../router/src/leads-module/infrastructure/delivery/email-lead-delivery/email-client/email.client';
 import {
+  type EmailClientConfig,
   emailClientConfig,
-  type EmailClientConfigType,
 } from '../../../router/src/leads-module/infrastructure/delivery/email-lead-delivery/email-client/email-client.config';
 import type { E2eEnvironment } from '../support/environment';
 import { waitFor } from '../support/wait-for';
@@ -36,7 +36,7 @@ export function emailAdapterSuite(env: () => E2eEnvironment): void {
 
       const errors = jest.spyOn(Logger.prototype, 'error').mockImplementation((): void => undefined);
       const client = new EmailClient({
-        ...routerApp.get<EmailClientConfigType>(emailClientConfig.KEY),
+        ...routerApp.get<EmailClientConfig>(emailClientConfig.KEY),
         requireTLS: true,
       });
       const before = smtp.messages.length;

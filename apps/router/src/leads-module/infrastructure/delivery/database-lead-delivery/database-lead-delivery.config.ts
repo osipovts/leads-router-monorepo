@@ -21,4 +21,4 @@ export const databaseLeadDeliveryConfig = registerAs(DATABASE_LEAD_DELIVERY_CONF
   };
 });
 
-export type DatabaseLeadDeliveryConfigType = ConfigType<typeof databaseLeadDeliveryConfig>;
+export type DatabaseLeadDeliveryConfig = ConfigType<typeof databaseLeadDeliveryConfig>;

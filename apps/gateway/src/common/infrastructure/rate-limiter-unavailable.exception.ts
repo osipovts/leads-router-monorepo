@@ -1,7 +1,7 @@
-import { InfrastructureException, ModuleEnum } from '@leads-router/common';
+import { InfrastructureException, Module } from '@leads-router/common';
 
 export class RateLimiterUnavailableException extends InfrastructureException {
-  public readonly module = ModuleEnum.COMMON;
+  public readonly module = Module.COMMON;
   public readonly cause: unknown;
 
   constructor(cause: unknown) {

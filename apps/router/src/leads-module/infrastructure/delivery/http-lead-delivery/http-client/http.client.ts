@@ -3,13 +3,13 @@ import type { AxiosInstance, Method } from 'axios';
 import axios from 'axios';
 
 import { redactUrl } from '../redact-url';
-import { httpClientConfig, type HttpClientConfigType } from './http-client.config';
+import { type HttpClientConfig, httpClientConfig } from './http-client.config';
 
 export class HttpClient {
   private readonly logger = new Logger(HttpClient.name);
   private readonly client: AxiosInstance;
 
-  constructor(@Inject(httpClientConfig.KEY) config: HttpClientConfigType) {
+  constructor(@Inject(httpClientConfig.KEY) config: HttpClientConfig) {
     this.client = axios.create({
       timeout: config.timeout,
       maxContentLength: 65_536,

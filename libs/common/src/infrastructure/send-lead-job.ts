@@ -1,8 +1,8 @@
-import type { ChannelEnum } from '../application';
+import type { Channel } from '../application';
 import type { LeadPayload } from '../domain';
 
 export interface SendLeadJob {
-  readonly channel: ChannelEnum;
+  readonly channel: Channel;
   readonly lead: LeadPayload;
   /**
    * Адресаты канала, принявшие лид в прошлых попытках задачи (например, HTTP endpoint'ы).

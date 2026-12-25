@@ -3,10 +3,10 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
-import type { AppConfigType } from './app.config';
+import type { AppConfig } from './app.config';
 import { appConfig } from './app.config';
 import { AppModule } from './app.module';
-import type { SwaggerConfigType } from './common/infrastructure/swagger.config';
+import type { SwaggerConfig } from './common/infrastructure/swagger.config';
 import { swaggerConfig } from './common/infrastructure/swagger.config';
 import { HttpExceptionFilter } from './common/presentation/http/http-exception.filter';
 import { HttpLoggingInterceptor } from './common/presentation/http/http-logging.interceptor';
@@ -18,7 +18,7 @@ async function bootstrap(): Promise<void> {
 
   // По умолчанию уровень 'log': debug/verbose скрыты, поэтому request/response-логи
   // интерцептора не печатаются в проде без настройки окружения
-  app.useLogger(app.get<AppConfigType>(appConfig.KEY).loggerLevels);
+  app.useLogger(app.get<AppConfig>(appConfig.KEY).loggerLevels);
 
   // API version
   app.enableVersioning({ type: VersioningType.URI });
@@ -34,7 +34,7 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
 
   // Swagger
-  const swagger = app.get<SwaggerConfigType>(swaggerConfig.KEY);
+  const swagger = app.get<SwaggerConfig>(swaggerConfig.KEY);
   if (swagger.isEnabled) {
     const swaggerBuilder = new DocumentBuilder().setVersion('1.0').build();
     const swaggerDocument = SwaggerModule.createDocument(app, swaggerBuilder);
@@ -44,7 +44,7 @@ async function bootstrap(): Promise<void> {
   }
 
   // Start
-  const { host, port, trustProxyHops } = app.get<AppConfigType>(appConfig.KEY);
+  const { host, port, trustProxyHops } = app.get<AppConfig>(appConfig.KEY);
 
   // За reverse-proxy без этого rate limiter видит IP прокси, и все клиенты делят один лимит
   if (trustProxyHops > 0) {

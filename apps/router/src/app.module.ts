@@ -1,4 +1,4 @@
-import { bullmqConfig, type BullmqConfigType } from '@leads-router/common';
+import { type BullmqConfig, bullmqConfig } from '@leads-router/common';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -13,7 +13,7 @@ import { LeadsModule } from './leads-module/leads.module';
     BullModule.forRootAsync({
       imports: [ConfigModule.forFeature(bullmqConfig)],
       inject: [bullmqConfig.KEY],
-      useFactory: (config: BullmqConfigType) => ({ connection: config.connection }),
+      useFactory: (config: BullmqConfig) => ({ connection: config.connection }),
     }),
     LeadsModule,
   ],

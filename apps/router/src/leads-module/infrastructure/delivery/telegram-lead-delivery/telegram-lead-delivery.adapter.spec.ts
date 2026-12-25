@@ -4,10 +4,10 @@ import { NetworkError, TelegramApiError } from 'node-telegram-bot-api';
 
 import type { TelegramClient } from './telegram-client/telegram.client';
 import { TelegramLeadDeliveryAdapter } from './telegram-lead-delivery.adapter';
-import type { TelegramLeadDeliveryConfigType } from './telegram-lead-delivery.config';
+import type { TelegramLeadDeliveryConfig } from './telegram-lead-delivery.config';
 import { TelegramLeadDeliveryException } from './telegram-lead-delivery.exception';
 
-const CONFIG = { enabled: true, chatId: '193166758' } satisfies TelegramLeadDeliveryConfigType;
+const CONFIG = { enabled: true, chatId: '193166758' } satisfies TelegramLeadDeliveryConfig;
 
 describe('TelegramLeadDeliveryAdapter', (): void => {
   let sendMessage: jest.MockedFunction<TelegramClient['sendMessage']>;

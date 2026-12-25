@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { captchaConfig, type CaptchaConfigType } from './captcha.config';
+import { type CaptchaConfig, captchaConfig } from './captcha.config';
 import { CAPTCHA_VERIFIER, type CaptchaVerifier } from './captcha-verifier.interface';
 
 export const CAPTCHA_FAILURE_THRESHOLD = 5;
@@ -13,7 +13,7 @@ export class ResilientCaptchaService {
   private openUntil = 0;
 
   constructor(
-    @Inject(captchaConfig.KEY) private readonly config: CaptchaConfigType,
+    @Inject(captchaConfig.KEY) private readonly config: CaptchaConfig,
     @Inject(CAPTCHA_VERIFIER) private readonly verifier: CaptchaVerifier | null,
   ) {}
 

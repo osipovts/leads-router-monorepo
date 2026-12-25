@@ -23,4 +23,4 @@ export const telegramClientConfig = registerAs(TELEGRAM_CLIENT_CONFIG, () => {
   };
 });
 
-export type TelegramClientConfigType = ConfigType<typeof telegramClientConfig>;
+export type TelegramClientConfig = ConfigType<typeof telegramClientConfig>;

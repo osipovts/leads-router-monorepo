@@ -1,11 +1,4 @@
-import {
-  ChannelEnum,
-  Exception,
-  LeadEntity,
-  LeadEntityValidation,
-  QUEUES,
-  type SendLeadJob,
-} from '@leads-router/common';
+import { Channel, Exception, LeadEntity, LeadEntityValidation, QUEUES, type SendLeadJob } from '@leads-router/common';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { type BeforeApplicationShutdown, Inject, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import type { Job } from 'bullmq';
@@ -16,10 +9,10 @@ import { LeadDeliveryException } from '../../application/exceptions/lead-deliver
 import { UnsupportedLeadChannelException } from '../../application/exceptions/unsupported-lead-channel.exception';
 import type { DeliveryCheckpoint } from '../../application/ports/lead-delivery.port';
 import { SendLeadUseCase } from '../../application/use-cases/send-lead.use-case';
-import { leadsWorkerConfig, type LeadsWorkerConfigType } from '../../leads.config';
+import { type LeadsWorkerConfig, leadsWorkerConfig } from '../../leads.config';
 import { leadBackoffStrategy } from './lead-backoff.strategy';
 
-const channelSchema = z.enum(ChannelEnum);
+const channelSchema = z.enum(Channel);
 const deliveredDestinationsSchema = z.array(z.string()).default([]);
 const metadataSchema = z.object({
   channel: channelSchema,
@@ -33,7 +26,7 @@ export class LeadsProcessor extends WorkerHost implements OnApplicationBootstrap
 
   constructor(
     private readonly sendLeadUseCase: SendLeadUseCase,
-    @Inject(leadsWorkerConfig.KEY) private readonly config: LeadsWorkerConfigType,
+    @Inject(leadsWorkerConfig.KEY) private readonly config: LeadsWorkerConfig,
   ) {
     super();
   }
@@ -61,7 +54,7 @@ export class LeadsProcessor extends WorkerHost implements OnApplicationBootstrap
     }
 
     let lead: LeadEntity;
-    let channel: ChannelEnum;
+    let channel: Channel;
     let delivered: string[];
     try {
       channel = channelSchema.parse(job.data.channel);

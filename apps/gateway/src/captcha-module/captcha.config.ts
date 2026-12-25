@@ -74,4 +74,4 @@ export const captchaConfig = registerAs(CAPTCHA_CONFIG, () => {
   }
 });
 
-export type CaptchaConfigType = ConfigType<typeof captchaConfig>;
+export type CaptchaConfig = ConfigType<typeof captchaConfig>;

@@ -1,18 +1,18 @@
-import { ChannelEnum, type LeadEntity } from '@leads-router/common';
+import { Channel, type LeadEntity } from '@leads-router/common';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import type { LeadDeliveryPort } from '../../../application/ports/lead-delivery.port';
 import { DatabaseClient } from './database-client/database.client';
-import { databaseLeadDeliveryConfig, type DatabaseLeadDeliveryConfigType } from './database-lead-delivery.config';
+import { type DatabaseLeadDeliveryConfig, databaseLeadDeliveryConfig } from './database-lead-delivery.config';
 import { DatabaseLeadDeliveryException } from './database-lead-delivery.exception';
 
 @Injectable()
 export class DatabaseLeadDeliveryAdapter implements LeadDeliveryPort {
-  readonly channel = ChannelEnum.DATABASE;
+  readonly channel = Channel.DATABASE;
   private readonly logger = new Logger(DatabaseLeadDeliveryAdapter.name);
 
   constructor(
-    @Inject(databaseLeadDeliveryConfig.KEY) private readonly config: DatabaseLeadDeliveryConfigType,
+    @Inject(databaseLeadDeliveryConfig.KEY) private readonly config: DatabaseLeadDeliveryConfig,
     private readonly client: DatabaseClient,
   ) {}
 

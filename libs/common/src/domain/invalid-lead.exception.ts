@@ -1,8 +1,8 @@
-import { ModuleEnum } from '../enums';
+import { Module } from '../enums';
 import { DomainException } from '../exceptions';
 
 export class InvalidLeadException extends DomainException {
-  public readonly module = ModuleEnum.COMMON;
+  public readonly module = Module.COMMON;
   public readonly details: { violations: Record<string, string> };
 
   constructor(violations: Record<string, string>) {

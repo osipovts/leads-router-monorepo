@@ -1,22 +1,22 @@
-import { ChannelEnum, type LeadEntity } from '@leads-router/common';
+import { Channel, type LeadEntity } from '@leads-router/common';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
 import type { DeliveryCheckpoint, LeadDeliveryPort } from '../../../application/ports/lead-delivery.port';
 import { endpointKey } from './endpoint-key';
 import { HttpClient } from './http-client/http.client';
-import { httpLeadDeliveryConfig, type HttpLeadDeliveryConfigType } from './http-lead-delivery.config';
+import { type HttpLeadDeliveryConfig, httpLeadDeliveryConfig } from './http-lead-delivery.config';
 import { type HttpDeliveryFailure, HttpLeadDeliveryException } from './http-lead-delivery.exception';
 import { isRetryableHttpError } from './is-retryable-http-error';
 import { retryAfterHeaderMs } from './retry-after-header';
 
 @Injectable()
 export class HttpLeadDeliveryAdapter implements LeadDeliveryPort {
-  readonly channel = ChannelEnum.HTTP;
+  readonly channel = Channel.HTTP;
   private readonly logger = new Logger(HttpLeadDeliveryAdapter.name);
 
   constructor(
-    @Inject(httpLeadDeliveryConfig.KEY) private readonly config: HttpLeadDeliveryConfigType,
+    @Inject(httpLeadDeliveryConfig.KEY) private readonly config: HttpLeadDeliveryConfig,
     private readonly client: HttpClient,
   ) {}
 

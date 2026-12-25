@@ -18,4 +18,4 @@ export const throttlerConfig = registerAs(THROTTLER_CONFIG, () => {
   };
 });
 
-export type ThrottlerConfigType = ConfigType<typeof throttlerConfig>;
+export type ThrottlerConfig = ConfigType<typeof throttlerConfig>;

@@ -21,4 +21,4 @@ export const consoleLeadDeliveryConfig = registerAs(CONSOLE_LEAD_DELIVERY_CONFIG
   };
 });
 
-export type ConsoleLeadDeliveryConfigType = ConfigType<typeof consoleLeadDeliveryConfig>;
+export type ConsoleLeadDeliveryConfig = ConfigType<typeof consoleLeadDeliveryConfig>;

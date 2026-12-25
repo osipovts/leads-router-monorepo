@@ -5,7 +5,7 @@ import { Prisma } from '../../../../common/infrastructure/prisma/generated/clien
 import { DatabaseUnavailableException } from '../../../../common/infrastructure/prisma/prisma.exceptions';
 import type { DatabaseClient } from './database-client/database.client';
 import { DatabaseLeadDeliveryAdapter } from './database-lead-delivery.adapter';
-import type { DatabaseLeadDeliveryConfigType } from './database-lead-delivery.config';
+import type { DatabaseLeadDeliveryConfig } from './database-lead-delivery.config';
 import { DatabaseLeadDeliveryException } from './database-lead-delivery.exception';
 
 describe('DatabaseLeadDeliveryAdapter', (): void => {
@@ -26,7 +26,7 @@ describe('DatabaseLeadDeliveryAdapter', (): void => {
   it('saves the lead through the database client', async (): Promise<void> => {
     const lead = new LeadEntity(generateLeadId(), 'Иван', 'ivan@example.com', 'hello');
     saveLead.mockResolvedValue(undefined);
-    const adapter = new DatabaseLeadDeliveryAdapter({ enabled: true } satisfies DatabaseLeadDeliveryConfigType, {
+    const adapter = new DatabaseLeadDeliveryAdapter({ enabled: true } satisfies DatabaseLeadDeliveryConfig, {
       saveLead,
     } as unknown as DatabaseClient);
 
@@ -39,7 +39,7 @@ describe('DatabaseLeadDeliveryAdapter', (): void => {
     const lead = new LeadEntity(generateLeadId(), 'Иван', 'ivan@example.com', 'hello');
     const failure = new Error('postgres is down');
     saveLead.mockRejectedValue(failure);
-    const adapter = new DatabaseLeadDeliveryAdapter({ enabled: true } satisfies DatabaseLeadDeliveryConfigType, {
+    const adapter = new DatabaseLeadDeliveryAdapter({ enabled: true } satisfies DatabaseLeadDeliveryConfig, {
       saveLead,
     } as unknown as DatabaseClient);
 

@@ -1,4 +1,4 @@
-export enum ChannelEnum {
+export enum Channel {
   CONSOLE = 'console',
   DATABASE = 'database',
   TELEGRAM = 'telegram',

@@ -16,4 +16,4 @@ export const leadsWorkerConfig = registerAs(LEADS_WORKER_CONFIG, () => {
   return { concurrency: env.LEADS_WORKER_CONCURRENCY, heartbeatFile: env.LEADS_WORKER_HEARTBEAT_FILE };
 });
 
-export type LeadsWorkerConfigType = ConfigType<typeof leadsWorkerConfig>;
+export type LeadsWorkerConfig = ConfigType<typeof leadsWorkerConfig>;

@@ -1,4 +1,4 @@
-import type { ChannelEnum, LeadEntity } from '@leads-router/common';
+import type { Channel, LeadEntity } from '@leads-router/common';
 
 export const LEAD_DELIVERY_ADAPTERS = Symbol('LEAD_DELIVERY_ADAPTERS');
 
@@ -14,7 +14,7 @@ export interface DeliveryCheckpoint {
 }
 
 export interface LeadDeliveryPort {
-  readonly channel: ChannelEnum;
+  readonly channel: Channel;
   readonly enabled: boolean;
   send(lead: LeadEntity, checkpoint: DeliveryCheckpoint): Promise<void>;
 }

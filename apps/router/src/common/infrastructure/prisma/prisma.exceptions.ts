@@ -1,7 +1,7 @@
-import { InfrastructureException, ModuleEnum } from '@leads-router/common';
+import { InfrastructureException, Module } from '@leads-router/common';
 
 export class DatabaseUnavailableException extends InfrastructureException {
-  readonly module = ModuleEnum.COMMON;
+  readonly module = Module.COMMON;
   readonly cause: unknown;
 
   constructor(cause: unknown) {

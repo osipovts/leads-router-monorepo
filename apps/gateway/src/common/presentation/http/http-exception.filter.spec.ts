@@ -1,4 +1,4 @@
-import { LayerEnum, ModuleEnum } from '@leads-router/common';
+import { Layer, Module } from '@leads-router/common';
 import { BadRequestException, HttpStatus, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
 
@@ -51,8 +51,8 @@ describe('HttpExceptionFilter', () => {
     expect(json).toHaveBeenCalledWith({
       success: false,
       error: {
-        layer: LayerEnum.PRESENTATION,
-        module: ModuleEnum.COMMON,
+        layer: Layer.PRESENTATION,
+        module: Module.COMMON,
         error: 'BadRequestException',
         message: 'Bad Request',
       },
@@ -71,8 +71,8 @@ describe('HttpExceptionFilter', () => {
     expect(json).toHaveBeenCalledWith({
       success: false,
       error: {
-        layer: LayerEnum.PRESENTATION,
-        module: ModuleEnum.COMMON,
+        layer: Layer.PRESENTATION,
+        module: Module.COMMON,
         error: 'ServiceUnavailableException',
         message: 'queue is down',
       },

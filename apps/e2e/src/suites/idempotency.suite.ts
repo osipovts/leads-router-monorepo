@@ -1,8 +1,8 @@
-import { ChannelEnum, generateLeadId, LeadEntity } from '@leads-router/common';
+import { Channel, generateLeadId, LeadEntity } from '@leads-router/common';
 import request from 'supertest';
 
 import { BullmqQueueService } from '../../../gateway/src/leads-module/infrastructure/queue/bullmq-queue.service';
-import { leadsQueueConfig, type LeadsQueueConfigType } from '../../../gateway/src/leads-module/leads.config';
+import { type LeadsQueueConfig, leadsQueueConfig } from '../../../gateway/src/leads-module/leads.config';
 import type { E2eEnvironment } from '../support/environment';
 import { waitFor } from '../support/wait-for';
 
@@ -11,19 +11,19 @@ export function idempotencySuite(env: () => E2eEnvironment): void {
     it('accepts the same lead again after the deduplication TTL expires', async (): Promise<void> => {
       const { gatewayApp, leadsQueue, queuedChannels } = env();
 
-      const config = gatewayApp.get<LeadsQueueConfigType>(leadsQueueConfig.KEY);
+      const config = gatewayApp.get<LeadsQueueConfig>(leadsQueueConfig.KEY);
       const sender = new BullmqQueueService(leadsQueue, config, { ttlMs: 1_000 });
       const lead = new LeadEntity(generateLeadId(), 'TTL', 'ttl@test.local', 'hello');
 
-      await sender.sendLead(ChannelEnum.CONSOLE, lead);
-      await sender.sendLead(ChannelEnum.CONSOLE, lead);
-      expect(await queuedChannels(lead.id)).toEqual([ChannelEnum.CONSOLE]);
+      await sender.sendLead(Channel.CONSOLE, lead);
+      await sender.sendLead(Channel.CONSOLE, lead);
+      expect(await queuedChannels(lead.id)).toEqual([Channel.CONSOLE]);
 
       await waitFor(
         async (): Promise<boolean> => (await leadsQueue.getDeduplicationJobId(`${lead.id}-console`)) === null,
       );
-      await sender.sendLead(ChannelEnum.CONSOLE, lead);
-      expect(await queuedChannels(lead.id)).toEqual([ChannelEnum.CONSOLE, ChannelEnum.CONSOLE]);
+      await sender.sendLead(Channel.CONSOLE, lead);
+      expect(await queuedChannels(lead.id)).toEqual([Channel.CONSOLE, Channel.CONSOLE]);
     });
 
     it('deduplicates concurrent requests independently for every channel', async (): Promise<void> => {
@@ -36,7 +36,7 @@ export function idempotencySuite(env: () => E2eEnvironment): void {
         request(gatewayApp.getHttpServer()).post('/api/v1/leads').send(lead).expect(201),
       ]);
 
-      expect(await queuedChannels(lead.id)).toEqual(Object.values(ChannelEnum).sort());
+      expect(await queuedChannels(lead.id)).toEqual(Object.values(Channel).sort());
     });
 
     it('retries missing channels without duplicating accepted jobs after a partial failure', async (): Promise<void> => {
@@ -47,7 +47,7 @@ export function idempotencySuite(env: () => E2eEnvironment): void {
       const add = jest
         .spyOn(leadsQueue, 'add')
         .mockImplementation((name, data, options): ReturnType<typeof realAdd> => {
-          if (data.lead.id === lead.id && data.channel === ChannelEnum.EMAIL) {
+          if (data.lead.id === lead.id && data.channel === Channel.EMAIL) {
             return Promise.reject(new Error('simulated enqueue failure'));
           }
           return realAdd(name, data, options);
@@ -56,8 +56,8 @@ export function idempotencySuite(env: () => E2eEnvironment): void {
       try {
         await request(gatewayApp.getHttpServer()).post('/api/v1/leads').send(lead).expect(503);
         expect(await queuedChannels(lead.id)).toEqual(
-          Object.values(ChannelEnum)
-            .filter((channel): boolean => channel !== ChannelEnum.EMAIL)
+          Object.values(Channel)
+            .filter((channel): boolean => channel !== Channel.EMAIL)
             .sort(),
         );
       } finally {
@@ -65,7 +65,7 @@ export function idempotencySuite(env: () => E2eEnvironment): void {
       }
 
       await request(gatewayApp.getHttpServer()).post('/api/v1/leads').send(lead).expect(201);
-      expect(await queuedChannels(lead.id)).toEqual(Object.values(ChannelEnum).sort());
+      expect(await queuedChannels(lead.id)).toEqual(Object.values(Channel).sort());
     });
 
     it('does not acknowledge either concurrent request when all enqueue operations fail', async (): Promise<void> => {
@@ -85,7 +85,7 @@ export function idempotencySuite(env: () => E2eEnvironment): void {
       }
 
       await request(gatewayApp.getHttpServer()).post('/api/v1/leads').send(lead).expect(201);
-      expect(await queuedChannels(lead.id)).toEqual(Object.values(ChannelEnum).sort());
+      expect(await queuedChannels(lead.id)).toEqual(Object.values(Channel).sort());
     });
 
     it('skips broadcast for a duplicate lead posted with the same id', async () => {

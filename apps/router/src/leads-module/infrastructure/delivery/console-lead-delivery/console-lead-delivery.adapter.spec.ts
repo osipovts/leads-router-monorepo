@@ -2,14 +2,14 @@ import { generateLeadId, LeadEntity } from '@leads-router/common';
 import { Logger } from '@nestjs/common';
 
 import { ConsoleLeadDeliveryAdapter } from './console-lead-delivery.adapter';
-import type { ConsoleLeadDeliveryConfigType } from './console-lead-delivery.config';
+import type { ConsoleLeadDeliveryConfig } from './console-lead-delivery.config';
 
 describe('ConsoleLeadDeliveryAdapter', (): void => {
   it('logs the full lead text', async (): Promise<void> => {
     const logged = jest.spyOn(Logger.prototype, 'log').mockImplementation((): void => undefined);
     try {
       const lead = new LeadEntity(generateLeadId(), 'Иван', 'ivan@example.com', 'hello');
-      const adapter = new ConsoleLeadDeliveryAdapter({ enabled: true } satisfies ConsoleLeadDeliveryConfigType);
+      const adapter = new ConsoleLeadDeliveryAdapter({ enabled: true } satisfies ConsoleLeadDeliveryConfig);
 
       await adapter.send(lead);
 

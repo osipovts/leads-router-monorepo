@@ -1,4 +1,4 @@
-import { bullmqConfig, type BullmqConfigType } from '@leads-router/common';
+import { type BullmqConfig, bullmqConfig } from '@leads-router/common';
 import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import type { ThrottlerStorage } from '@nestjs/throttler';
 import { Redis } from 'ioredis';
@@ -36,7 +36,7 @@ return { hits, ttl, 0, 0 }
 export class RedisThrottlerStorage implements ThrottlerStorage, OnApplicationShutdown {
   private readonly redis: Redis;
 
-  constructor(@Inject(bullmqConfig.KEY) config: BullmqConfigType) {
+  constructor(@Inject(bullmqConfig.KEY) config: BullmqConfig) {
     // Те же ограничения, что у соединения очереди: при потере Redis запрос не ждёт его возвращения
     this.redis = new Redis({
       ...config.connection,

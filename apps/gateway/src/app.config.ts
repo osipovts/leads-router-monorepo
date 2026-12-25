@@ -23,7 +23,7 @@ const appConfigSchema = z.object({
   APP_LOGGER_LEVEL: z.enum(APP_LOGGER_LEVELS).default('log'),
 });
 
-export const APP_CONFIG = 'APP_CONFIG';
+const APP_CONFIG = 'APP_CONFIG';
 
 export const appConfig = registerAs(APP_CONFIG, () => {
   const env = appConfigSchema.parse(process.env);
@@ -36,4 +36,4 @@ export const appConfig = registerAs(APP_CONFIG, () => {
   };
 });
 
-export type AppConfigType = ConfigType<typeof appConfig>;
+export type AppConfig = ConfigType<typeof appConfig>;

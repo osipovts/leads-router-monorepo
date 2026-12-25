@@ -22,7 +22,7 @@ export const leadsQueueConfig = registerAs(LEADS_QUEUE_CONFIG, () => {
   };
 });
 
-export type LeadsQueueConfigType = ConfigType<typeof leadsQueueConfig>;
+export type LeadsQueueConfig = ConfigType<typeof leadsQueueConfig>;
 
 const leadsDeduplicationConfigSchema = z.object({
   LEADS_DEDUPLICATION_TTL_MS: z.coerce.number().int().min(1_000).default(86_400_000),
@@ -36,4 +36,4 @@ export const leadsDeduplicationConfig = registerAs(LEADS_DEDUPLICATION_CONFIG, (
   return { ttlMs: env.LEADS_DEDUPLICATION_TTL_MS };
 });
 
-export type LeadsDeduplicationConfigType = ConfigType<typeof leadsDeduplicationConfig>;
+export type LeadsDeduplicationConfig = ConfigType<typeof leadsDeduplicationConfig>;

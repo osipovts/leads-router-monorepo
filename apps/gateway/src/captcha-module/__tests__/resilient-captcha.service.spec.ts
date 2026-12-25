@@ -1,6 +1,6 @@
 import { BadRequestException, type ExecutionContext, ForbiddenException, Logger } from '@nestjs/common';
 
-import type { CaptchaConfigType } from '../captcha.config';
+import type { CaptchaConfig } from '../captcha.config';
 import { CaptchaGuard } from '../captcha.guard';
 import { CAPTCHA_TOKEN_HEADER, type CaptchaVerifier } from '../captcha-verifier.interface';
 import {
@@ -31,7 +31,7 @@ function makeContext(headers: Record<string, string | undefined>, ip = '127.0.0.
 }
 
 describe('ResilientCaptchaService & CaptchaGuard', () => {
-  const googleConfig: CaptchaConfigType = {
+  const googleConfig: CaptchaConfig = {
     provider: 'google',
     secretKey: 'super-secret',
     timeoutMs: 3000,
@@ -112,7 +112,7 @@ describe('ResilientCaptchaService & CaptchaGuard', () => {
 
   describe('CaptchaGuard', () => {
     it('bypasses verification when provider is none', async () => {
-      const noneConfig: CaptchaConfigType = { provider: 'none', timeoutMs: 3000 };
+      const noneConfig: CaptchaConfig = { provider: 'none', timeoutMs: 3000 };
       const service = new ResilientCaptchaService(noneConfig, null);
       const guard = new CaptchaGuard(noneConfig, service);
 

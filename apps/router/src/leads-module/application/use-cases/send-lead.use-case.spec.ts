@@ -1,4 +1,4 @@
-import { ApplicationException, ChannelEnum, generateLeadId, LeadEntity } from '@leads-router/common';
+import { ApplicationException, Channel, generateLeadId, LeadEntity } from '@leads-router/common';
 import { Logger } from '@nestjs/common';
 
 import { UnsupportedLeadChannelException } from '../exceptions/unsupported-lead-channel.exception';
@@ -10,7 +10,7 @@ class AdapterFake implements LeadDeliveryPort {
   readonly checkpoints: DeliveryCheckpoint[] = [];
 
   constructor(
-    readonly channel: ChannelEnum,
+    readonly channel: Channel,
     readonly enabled: boolean,
   ) {}
 
@@ -44,12 +44,12 @@ describe('SendLeadUseCase', () => {
   });
 
   beforeEach(() => {
-    consoleAdapter = new AdapterFake(ChannelEnum.CONSOLE, true);
-    telegramAdapter = new AdapterFake(ChannelEnum.TELEGRAM, false);
+    consoleAdapter = new AdapterFake(Channel.CONSOLE, true);
+    telegramAdapter = new AdapterFake(Channel.TELEGRAM, false);
     useCase = new SendLeadUseCase(
       new Map([
-        [ChannelEnum.CONSOLE, consoleAdapter],
-        [ChannelEnum.TELEGRAM, telegramAdapter],
+        [Channel.CONSOLE, consoleAdapter],
+        [Channel.TELEGRAM, telegramAdapter],
       ]),
     );
   });
@@ -57,7 +57,7 @@ describe('SendLeadUseCase', () => {
   it('sends the lead through an enabled adapter', async () => {
     const lead = makeLead();
 
-    await useCase.execute(ChannelEnum.CONSOLE, lead, CHECKPOINT);
+    await useCase.execute(Channel.CONSOLE, lead, CHECKPOINT);
 
     expect(consoleAdapter.sent).toEqual([lead]);
     expect(consoleAdapter.checkpoints).toEqual([CHECKPOINT]);
@@ -65,19 +65,17 @@ describe('SendLeadUseCase', () => {
   });
 
   it('skips a disabled adapter without sending or throwing', async () => {
-    await useCase.execute(ChannelEnum.TELEGRAM, makeLead(), CHECKPOINT);
+    await useCase.execute(Channel.TELEGRAM, makeLead(), CHECKPOINT);
 
     expect(telegramAdapter.sent).toEqual([]);
     expect(loggerVerbose).toHaveBeenCalledTimes(1);
   });
 
   it('throws an application exception for an unregistered channel', async () => {
-    await expect(useCase.execute(ChannelEnum.HTTP, makeLead(), CHECKPOINT)).rejects.toBeInstanceOf(
+    await expect(useCase.execute(Channel.HTTP, makeLead(), CHECKPOINT)).rejects.toBeInstanceOf(
       UnsupportedLeadChannelException,
     );
-    await expect(useCase.execute(ChannelEnum.HTTP, makeLead(), CHECKPOINT)).rejects.toBeInstanceOf(
-      ApplicationException,
-    );
+    await expect(useCase.execute(Channel.HTTP, makeLead(), CHECKPOINT)).rejects.toBeInstanceOf(ApplicationException);
     expect(consoleAdapter.sent).toEqual([]);
     expect(telegramAdapter.sent).toEqual([]);
   });

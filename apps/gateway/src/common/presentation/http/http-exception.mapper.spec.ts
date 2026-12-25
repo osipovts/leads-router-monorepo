@@ -1,16 +1,10 @@
-import {
-  ApplicationException,
-  DomainException,
-  InfrastructureException,
-  LayerEnum,
-  ModuleEnum,
-} from '@leads-router/common';
+import { ApplicationException, DomainException, InfrastructureException, Layer, Module } from '@leads-router/common';
 import { BadRequestException, HttpException, HttpStatus } from '@nestjs/common';
 
 import { mapHttpException } from './http-exception.mapper';
 
 class TestDomainException extends DomainException {
-  public readonly module = ModuleEnum.LEADS;
+  public readonly module = Module.LEADS;
 
   override get message(): string {
     return 'lead fields violate constraints';
@@ -18,7 +12,7 @@ class TestDomainException extends DomainException {
 }
 
 class TestApplicationException extends ApplicationException {
-  public readonly module = ModuleEnum.LEADS;
+  public readonly module = Module.LEADS;
 
   override get message(): string {
     return 'channel is not registered';
@@ -26,7 +20,7 @@ class TestApplicationException extends ApplicationException {
 }
 
 class TestInfrastructureException extends InfrastructureException {
-  public readonly module = ModuleEnum.LEADS;
+  public readonly module = Module.LEADS;
   public readonly details: Record<string, unknown> = { failedChannels: ['telegram'] };
 
   override get message(): string {
@@ -41,8 +35,8 @@ describe('mapHttpException', () => {
 
     expect(status).toBe(HttpStatus.UNPROCESSABLE_ENTITY);
     expect(error).toEqual({
-      layer: LayerEnum.DOMAIN,
-      module: ModuleEnum.LEADS,
+      layer: Layer.DOMAIN,
+      module: Module.LEADS,
       error: 'TestDomainException',
       message: 'lead fields violate constraints',
     });
@@ -52,7 +46,7 @@ describe('mapHttpException', () => {
     const { status, error } = mapHttpException(new TestApplicationException());
 
     expect(status).toBe(HttpStatus.BAD_REQUEST);
-    expect(error.layer).toBe(LayerEnum.APPLICATION);
+    expect(error.layer).toBe(Layer.APPLICATION);
     expect(error.error).toBe('TestApplicationException');
   });
 
@@ -61,8 +55,8 @@ describe('mapHttpException', () => {
 
     expect(status).toBe(HttpStatus.SERVICE_UNAVAILABLE);
     expect(error).toEqual({
-      layer: LayerEnum.INFRASTRUCTURE,
-      module: ModuleEnum.LEADS,
+      layer: Layer.INFRASTRUCTURE,
+      module: Module.LEADS,
       error: 'TestInfrastructureException',
       message: 'delivery failed',
       details: { failedChannels: ['telegram'] },
@@ -75,7 +69,7 @@ describe('mapHttpException', () => {
     );
 
     expect(status).toBe(HttpStatus.BAD_REQUEST);
-    expect(error.layer).toBe(LayerEnum.PRESENTATION);
+    expect(error.layer).toBe(Layer.PRESENTATION);
     expect(error.error).toBe('BadRequestException');
     expect(error.message).toBe('name must be a string; contact must be a string');
   });
@@ -84,7 +78,7 @@ describe('mapHttpException', () => {
     const { status, error } = mapHttpException(new HttpException('lead is gone', HttpStatus.GONE));
 
     expect(status).toBe(HttpStatus.GONE);
-    expect(error.layer).toBe(LayerEnum.PRESENTATION);
+    expect(error.layer).toBe(Layer.PRESENTATION);
     expect(error.message).toBe('lead is gone');
   });
 
@@ -93,8 +87,8 @@ describe('mapHttpException', () => {
 
     expect(status).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
     expect(error).toEqual({
-      layer: LayerEnum.UNKNOWN,
-      module: ModuleEnum.UNKNOWN,
+      layer: Layer.UNKNOWN,
+      module: Module.UNKNOWN,
       error: 'InternalServerError',
       message: 'Internal Server Error',
     });

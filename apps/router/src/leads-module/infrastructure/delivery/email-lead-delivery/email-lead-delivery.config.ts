@@ -23,4 +23,4 @@ export const emailLeadDeliveryConfig = registerAs(EMAIL_LEAD_DELIVERY_CONFIG, ()
   };
 });
 
-export type EmailLeadDeliveryConfigType = ConfigType<typeof emailLeadDeliveryConfig>;
+export type EmailLeadDeliveryConfig = ConfigType<typeof emailLeadDeliveryConfig>;

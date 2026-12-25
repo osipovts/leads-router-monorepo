@@ -1,4 +1,4 @@
-export enum LayerEnum {
+export enum Layer {
   UNKNOWN = 'UNKNOWN',
   DOMAIN = 'DOMAIN',
   APPLICATION = 'APPLICATION',
@@ -6,7 +6,7 @@ export enum LayerEnum {
   INFRASTRUCTURE = 'INFRASTRUCTURE',
 }
 
-export enum ModuleEnum {
+export enum Module {
   UNKNOWN = 'UNKNOWN',
   COMMON = 'COMMON',
   LEADS = 'LEADS',

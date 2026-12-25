@@ -1,18 +1,18 @@
-import { ChannelEnum, type LeadEntity } from '@leads-router/common';
+import { Channel, type LeadEntity } from '@leads-router/common';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import type { LeadDeliveryPort } from '../../../application/ports/lead-delivery.port';
 import { TelegramClient } from './telegram-client/telegram.client';
-import { telegramLeadDeliveryConfig, type TelegramLeadDeliveryConfigType } from './telegram-lead-delivery.config';
+import { type TelegramLeadDeliveryConfig, telegramLeadDeliveryConfig } from './telegram-lead-delivery.config';
 import { TelegramLeadDeliveryException } from './telegram-lead-delivery.exception';
 
 @Injectable()
 export class TelegramLeadDeliveryAdapter implements LeadDeliveryPort {
-  readonly channel = ChannelEnum.TELEGRAM;
+  readonly channel = Channel.TELEGRAM;
   private readonly logger = new Logger(TelegramLeadDeliveryAdapter.name);
 
   constructor(
-    @Inject(telegramLeadDeliveryConfig.KEY) private readonly config: TelegramLeadDeliveryConfigType,
+    @Inject(telegramLeadDeliveryConfig.KEY) private readonly config: TelegramLeadDeliveryConfig,
     private readonly client: TelegramClient,
   ) {}
 

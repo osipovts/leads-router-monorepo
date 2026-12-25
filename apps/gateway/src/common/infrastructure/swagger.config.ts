@@ -10,7 +10,7 @@ const swaggerConfigSchema = z.object({
   APP_SWAGGER_API_JSON_DOCS: z.string().trim().min(1).default('json-docs'),
 });
 
-export const SWAGGER_CONFIG = 'SWAGGER_CONFIG';
+const SWAGGER_CONFIG = 'SWAGGER_CONFIG';
 
 export const swaggerConfig = registerAs(SWAGGER_CONFIG, () => {
   const env = swaggerConfigSchema.parse(process.env);
@@ -22,4 +22,4 @@ export const swaggerConfig = registerAs(SWAGGER_CONFIG, () => {
   };
 });
 
-export type SwaggerConfigType = ConfigType<typeof swaggerConfig>;
+export type SwaggerConfig = ConfigType<typeof swaggerConfig>;

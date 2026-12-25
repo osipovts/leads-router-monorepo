@@ -2,12 +2,12 @@ import { Inject, Injectable, type OnApplicationShutdown, type OnModuleInit } fro
 import { PrismaPg } from '@prisma/adapter-pg';
 
 import { PrismaClient } from './generated/client';
-import type { PrismaConfigType } from './prisma.config';
+import type { PrismaConfig } from './prisma.config';
 import { prismaConfig } from './prisma.config';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnApplicationShutdown {
-  constructor(@Inject(prismaConfig.KEY) private readonly config: PrismaConfigType) {
+  constructor(@Inject(prismaConfig.KEY) private readonly config: PrismaConfig) {
     super({
       adapter: new PrismaPg(
         {

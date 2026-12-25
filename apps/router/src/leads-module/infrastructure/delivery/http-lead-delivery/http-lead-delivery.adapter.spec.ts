@@ -5,12 +5,12 @@ import { AxiosError, AxiosHeaders, type AxiosResponse, type InternalAxiosRequest
 import type { DeliveryCheckpoint } from '../../../application/ports/lead-delivery.port';
 import type { HttpClient } from './http-client/http.client';
 import { HttpLeadDeliveryAdapter } from './http-lead-delivery.adapter';
-import type { HttpLeadDeliveryConfigType } from './http-lead-delivery.config';
+import type { HttpLeadDeliveryConfig } from './http-lead-delivery.config';
 import { HttpLeadDeliveryException } from './http-lead-delivery.exception';
 import { isRetryableHttpError } from './is-retryable-http-error';
 import { redactUrl } from './redact-url';
 
-const makeConfig = (endpoints: readonly string[]): HttpLeadDeliveryConfigType => ({
+const makeConfig = (endpoints: readonly string[]): HttpLeadDeliveryConfig => ({
   enabled: true,
   endpoints: [...endpoints],
 });

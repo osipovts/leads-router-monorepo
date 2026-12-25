@@ -1,14 +1,14 @@
-import { ChannelEnum, type LeadEntity, QUEUES, type SendLeadJob } from '@leads-router/common';
+import { Channel, type LeadEntity, QUEUES, type SendLeadJob } from '@leads-router/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
 
 import { QueuePort } from '../../application/ports/queue.port';
 import {
+  type LeadsDeduplicationConfig,
   leadsDeduplicationConfig,
-  type LeadsDeduplicationConfigType,
+  type LeadsQueueConfig,
   leadsQueueConfig,
-  type LeadsQueueConfigType,
 } from '../../leads.config';
 import { QueueUnavailableException } from './queue-unavailable.exception';
 
@@ -18,8 +18,8 @@ export class BullmqQueueService implements QueuePort {
 
   constructor(
     @InjectQueue(QUEUES.LEADS.QUEUE_NAME) private readonly leadsQueue: Queue<SendLeadJob>,
-    @Inject(leadsQueueConfig.KEY) private readonly config: LeadsQueueConfigType,
-    @Inject(leadsDeduplicationConfig.KEY) private readonly deduplicationConfig: LeadsDeduplicationConfigType,
+    @Inject(leadsQueueConfig.KEY) private readonly config: LeadsQueueConfig,
+    @Inject(leadsDeduplicationConfig.KEY) private readonly deduplicationConfig: LeadsDeduplicationConfig,
   ) {
     this.leadsQueue.on('error', (error: Error): void => {
       this.logger.error({ event: 'leads_queue_error', error: error.name, message: error.message });
@@ -30,7 +30,7 @@ export class BullmqQueueService implements QueuePort {
     return this.leadsQueue.getBackend().connection.status === 'ready';
   }
 
-  async sendLead(channel: ChannelEnum, lead: LeadEntity): Promise<void> {
+  async sendLead(channel: Channel, lead: LeadEntity): Promise<void> {
     // До первого подключения BullMQ может ждать Redis без ограничения времени.
     if (!this.isReady()) {
       // Штатная деградация, а не сбой: ошибки соединения уже логируются слушателем 'error'

@@ -23,4 +23,4 @@ export const telegramLeadDeliveryConfig = registerAs(TELEGRAM_LEAD_DELIVERY_CONF
   };
 });
 
-export type TelegramLeadDeliveryConfigType = ConfigType<typeof telegramLeadDeliveryConfig>;
+export type TelegramLeadDeliveryConfig = ConfigType<typeof telegramLeadDeliveryConfig>;

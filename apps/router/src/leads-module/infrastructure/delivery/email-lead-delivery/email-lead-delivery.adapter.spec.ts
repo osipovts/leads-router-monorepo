@@ -3,10 +3,10 @@ import { Logger } from '@nestjs/common';
 
 import type { EmailClient } from './email-client/email.client';
 import { EmailLeadDeliveryAdapter } from './email-lead-delivery.adapter';
-import type { EmailLeadDeliveryConfigType } from './email-lead-delivery.config';
+import type { EmailLeadDeliveryConfig } from './email-lead-delivery.config';
 import { EmailLeadDeliveryException } from './email-lead-delivery.exception';
 
-const CONFIG = { enabled: true, to: 'inbox@example.com' } satisfies EmailLeadDeliveryConfigType;
+const CONFIG = { enabled: true, to: 'inbox@example.com' } satisfies EmailLeadDeliveryConfig;
 
 describe('EmailLeadDeliveryAdapter', (): void => {
   let sendMail: jest.MockedFunction<EmailClient['sendMail']>;

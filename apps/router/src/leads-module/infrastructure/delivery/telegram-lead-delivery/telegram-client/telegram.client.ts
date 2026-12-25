@@ -1,13 +1,13 @@
 import { Inject, Logger } from '@nestjs/common';
 import { Bot } from 'node-telegram-bot-api';
 
-import { telegramClientConfig, type TelegramClientConfigType } from './telegram-client.config';
+import { type TelegramClientConfig, telegramClientConfig } from './telegram-client.config';
 
 export class TelegramClient {
   private readonly logger = new Logger(TelegramClient.name);
   private _bot: Bot | undefined;
 
-  constructor(@Inject(telegramClientConfig.KEY) private readonly config: TelegramClientConfigType) {}
+  constructor(@Inject(telegramClientConfig.KEY) private readonly config: TelegramClientConfig) {}
 
   // NestJS создаёт клиент и при отключённой доставке, когда токен может отсутствовать.
   // Bot проверяет токен в конструкторе, поэтому создаётся при первом вызове sendMessage.

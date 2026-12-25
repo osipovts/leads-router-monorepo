@@ -4,8 +4,8 @@ import { generateLeadId, LeadEntity } from '@leads-router/common';
 import request from 'supertest';
 
 import {
+  type HttpLeadDeliveryConfig,
   httpLeadDeliveryConfig,
-  type HttpLeadDeliveryConfigType,
 } from '../../../router/src/leads-module/infrastructure/delivery/http-lead-delivery/http-lead-delivery.config';
 import { TelegramLeadDeliveryAdapter } from '../../../router/src/leads-module/infrastructure/delivery/telegram-lead-delivery/telegram-lead-delivery.adapter';
 import { LeadsProcessor } from '../../../router/src/leads-module/presentation/queue/leads.processor';
@@ -57,7 +57,7 @@ export function routerWorkerSuite(env: () => E2eEnvironment): void {
 
       await waitForQueueIdle();
       const slow = await startHttpSink({ delayMs: 700 });
-      const config = routerApp.get<HttpLeadDeliveryConfigType>(httpLeadDeliveryConfig.KEY);
+      const config = routerApp.get<HttpLeadDeliveryConfig>(httpLeadDeliveryConfig.KEY);
       const endpoints = config.endpoints;
       const processor = routerApp.get(LeadsProcessor);
       processor.worker.concurrency = 2;

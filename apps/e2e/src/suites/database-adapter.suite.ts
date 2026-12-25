@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
-import { ChannelEnum, generateLeadId, LeadEntity, type SendLeadJob } from '@leads-router/common';
+import { Channel, generateLeadId, LeadEntity, type SendLeadJob } from '@leads-router/common';
 import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
 import request from 'supertest';
@@ -71,7 +71,7 @@ export function databaseAdapterSuite(env: () => E2eEnvironment): void {
           async (): Promise<Job<SendLeadJob> | undefined> => {
             const jobs = await leadsQueue.getJobs(['failed']);
             return jobs.find(
-              (entry): boolean => entry.data.lead.id === lead.id && entry.data.channel === ChannelEnum.DATABASE,
+              (entry): boolean => entry.data.lead.id === lead.id && entry.data.channel === Channel.DATABASE,
             );
           },
           20_000,

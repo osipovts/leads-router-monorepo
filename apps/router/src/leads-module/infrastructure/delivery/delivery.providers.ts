@@ -1,4 +1,4 @@
-import type { ChannelEnum } from '@leads-router/common';
+import type { Channel } from '@leads-router/common';
 import type { Provider, Type } from '@nestjs/common';
 
 import type { LeadDeliveryPort } from '../../application/ports/lead-delivery.port';
@@ -33,6 +33,6 @@ export const DELIVERY_ADAPTER_MODULES: ReadonlyArray<Type<unknown>> = DELIVERY_A
 export const LEAD_DELIVERY_ADAPTERS_PROVIDER: Provider = {
   provide: LEAD_DELIVERY_ADAPTERS,
   inject: DELIVERY_ADAPTERS.map(({ adapter }) => adapter),
-  useFactory: (...adapters: LeadDeliveryPort[]): ReadonlyMap<ChannelEnum, LeadDeliveryPort> =>
+  useFactory: (...adapters: LeadDeliveryPort[]): ReadonlyMap<Channel, LeadDeliveryPort> =>
     new Map(adapters.map((adapter) => [adapter.channel, adapter] as const)),
 };

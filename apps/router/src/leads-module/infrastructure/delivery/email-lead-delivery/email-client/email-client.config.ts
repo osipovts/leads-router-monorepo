@@ -56,4 +56,4 @@ export const emailClientConfig = registerAs(EMAIL_CLIENT_CONFIG, () => {
   };
 });
 
-export type EmailClientConfigType = ConfigType<typeof emailClientConfig>;
+export type EmailClientConfig = ConfigType<typeof emailClientConfig>;

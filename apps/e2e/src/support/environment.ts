@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { ChannelEnum, QUEUES, type SendLeadJob } from '@leads-router/common';
+import { Channel, QUEUES, type SendLeadJob } from '@leads-router/common';
 import { getQueueToken } from '@nestjs/bullmq';
 import { type INestApplication, type INestApplicationContext, Logger, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -49,7 +49,7 @@ export interface E2eEnvironment {
   readonly adapterLog: jest.SpyInstance;
   readonly useCaseVerbose: jest.SpyInstance;
   readonly heartbeatFile: string;
-  readonly queuedChannels: (id: string) => Promise<ChannelEnum[]>;
+  readonly queuedChannels: (id: string) => Promise<Channel[]>;
   readonly settledHttpJob: (id: string) => Promise<Job<SendLeadJob>>;
   readonly waitForQueueIdle: () => Promise<void>;
   readonly postLead: (label: string) => Promise<PostedLead>;
@@ -204,11 +204,11 @@ export async function startEnvironment(cleanups: Cleanup[]): Promise<E2eEnvironm
     useCaseVerbose,
     heartbeatFile,
 
-    queuedChannels: async (id: string): Promise<ChannelEnum[]> => {
+    queuedChannels: async (id: string): Promise<Channel[]> => {
       const jobs = await leadsQueue.getJobs(['waiting', 'active', 'delayed', 'completed', 'failed']);
       return jobs
         .filter((job): boolean => job.data.lead.id === id)
-        .map((job): ChannelEnum => job.data.channel)
+        .map((job): Channel => job.data.channel)
         .sort();
     },
 
@@ -216,7 +216,7 @@ export async function startEnvironment(cleanups: Cleanup[]): Promise<E2eEnvironm
       waitFor(
         async (): Promise<Job<SendLeadJob> | undefined> => {
           const jobs = await leadsQueue.getJobs(['completed', 'failed']);
-          return jobs.find((entry): boolean => entry.data.lead.id === id && entry.data.channel === ChannelEnum.HTTP);
+          return jobs.find((entry): boolean => entry.data.lead.id === id && entry.data.channel === Channel.HTTP);
         },
         10_000,
         'HTTP delivery job settled',

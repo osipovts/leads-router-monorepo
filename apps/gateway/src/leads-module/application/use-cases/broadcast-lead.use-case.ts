@@ -1,4 +1,4 @@
-import { ChannelEnum, type LeadEntity } from '@leads-router/common';
+import { Channel, type LeadEntity } from '@leads-router/common';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { EnqueueFailedException } from '../exceptions/enqueue-failed.exception';
@@ -11,7 +11,7 @@ export class BroadcastLeadUseCase {
   constructor(@Inject(QUEUE_PORT) private readonly queue: QueuePort) {}
 
   async execute(lead: LeadEntity): Promise<void> {
-    const allChannels = Object.values(ChannelEnum);
+    const allChannels = Object.values(Channel);
 
     this.logger.log(`Broadcasting lead ${lead.id} to ${allChannels.join(', ')}`);
     const results = await Promise.allSettled(

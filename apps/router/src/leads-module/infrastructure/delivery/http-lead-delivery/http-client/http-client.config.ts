@@ -24,4 +24,4 @@ export const httpClientConfig = registerAs(HTTP_CLIENT_CONFIG, () => {
   };
 });
 
-export type HttpClientConfigType = ConfigType<typeof httpClientConfig>;
+export type HttpClientConfig = ConfigType<typeof httpClientConfig>;

@@ -24,4 +24,4 @@ export const bullmqConfig = registerAs(BULLMQ_CONFIG, () => {
   };
 });
 
-export type BullmqConfigType = ConfigType<typeof bullmqConfig>;
+export type BullmqConfig = ConfigType<typeof bullmqConfig>;

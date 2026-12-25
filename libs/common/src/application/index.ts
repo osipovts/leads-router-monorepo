@@ -1,1 +1,1 @@
-export * from './channel.enum';
+export * from './channel';

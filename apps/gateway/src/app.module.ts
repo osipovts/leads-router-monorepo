@@ -1,4 +1,4 @@
-import { bullmqConfig, type BullmqConfigType } from '@leads-router/common';
+import { type BullmqConfig, bullmqConfig } from '@leads-router/common';
 import { BullModule, type BullRootModuleOptions } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -9,7 +9,7 @@ import { appConfig } from './app.config';
 import { RedisThrottlerStorage } from './common/infrastructure/redis-throttler.storage';
 import { RedisThrottlerStorageModule } from './common/infrastructure/redis-throttler-storage.module';
 import { swaggerConfig } from './common/infrastructure/swagger.config';
-import { throttlerConfig, type ThrottlerConfigType } from './common/infrastructure/throttler.config';
+import { type ThrottlerConfig, throttlerConfig } from './common/infrastructure/throttler.config';
 import { LeadsModule } from './leads-module/leads.module';
 
 @Module({
@@ -18,7 +18,7 @@ import { LeadsModule } from './leads-module/leads.module';
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule.forFeature(throttlerConfig), RedisThrottlerStorageModule],
       inject: [throttlerConfig.KEY, RedisThrottlerStorage],
-      useFactory: (config: ThrottlerConfigType, storage: RedisThrottlerStorage): ThrottlerModuleOptions => ({
+      useFactory: (config: ThrottlerConfig, storage: RedisThrottlerStorage): ThrottlerModuleOptions => ({
         throttlers: [{ ttl: config.ttlMs, limit: config.limit }],
         storage,
       }),
@@ -26,7 +26,7 @@ import { LeadsModule } from './leads-module/leads.module';
     BullModule.forRootAsync({
       imports: [ConfigModule.forFeature(bullmqConfig)],
       inject: [bullmqConfig.KEY],
-      useFactory: (config: BullmqConfigType): BullRootModuleOptions => ({
+      useFactory: (config: BullmqConfig): BullRootModuleOptions => ({
         connection: {
           ...config.connection,
           enableOfflineQueue: false,

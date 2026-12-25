@@ -38,4 +38,4 @@ export const prismaConfig = registerAs(PRISMA_CONFIG, () => {
   };
 });
 
-export type PrismaConfigType = ConfigType<typeof prismaConfig>;
+export type PrismaConfig = ConfigType<typeof prismaConfig>;

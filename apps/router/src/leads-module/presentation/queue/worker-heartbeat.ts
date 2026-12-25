@@ -8,7 +8,7 @@ import {
   type OnApplicationBootstrap,
 } from '@nestjs/common';
 
-import { leadsWorkerConfig, type LeadsWorkerConfigType } from '../../leads.config';
+import { type LeadsWorkerConfig, leadsWorkerConfig } from '../../leads.config';
 import { LeadsProcessor } from './leads.processor';
 
 export const HEARTBEAT_INTERVAL_MS = 10_000;
@@ -25,7 +25,7 @@ export class WorkerHeartbeat implements OnApplicationBootstrap, BeforeApplicatio
 
   constructor(
     @Inject(LeadsProcessor) private readonly worker: Pick<LeadsProcessor, 'isHealthy'>,
-    @Inject(leadsWorkerConfig.KEY) private readonly config: LeadsWorkerConfigType,
+    @Inject(leadsWorkerConfig.KEY) private readonly config: LeadsWorkerConfig,
   ) {}
 
   onApplicationBootstrap(): void {
