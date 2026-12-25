@@ -2,9 +2,9 @@ import { Channel, type LeadEntity } from '@leads-router/common';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import type { LeadDeliveryPort } from '../../../application/ports/lead-delivery.port';
-import { DatabaseClient } from './database.client';
 import { type DatabaseDeliveryConfig, databaseDeliveryConfig } from './database-delivery.config';
 import { DatabaseDeliveryException } from './database-delivery.exception';
+import { LeadRepository } from './lead.repository';
 
 @Injectable()
 export class DatabaseDeliveryAdapter implements LeadDeliveryPort {
@@ -13,7 +13,7 @@ export class DatabaseDeliveryAdapter implements LeadDeliveryPort {
 
   constructor(
     @Inject(databaseDeliveryConfig.KEY) private readonly config: DatabaseDeliveryConfig,
-    private readonly client: DatabaseClient,
+    private readonly repository: LeadRepository,
   ) {}
 
   get enabled(): boolean {
@@ -24,7 +24,7 @@ export class DatabaseDeliveryAdapter implements LeadDeliveryPort {
     this.logger.log(`Saving lead ${lead.id} to postgres`);
 
     try {
-      await this.client.saveLead(lead);
+      await this.repository.saveLead(lead);
     } catch (error: unknown) {
       throw new DatabaseDeliveryException(error);
     }

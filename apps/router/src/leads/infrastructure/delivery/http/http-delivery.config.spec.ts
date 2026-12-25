@@ -61,21 +61,21 @@ describe('http lead delivery config', () => {
 
   describe('httpClientConfig', () => {
     it('returns a stub when the flag is not set', () => {
-      expect(httpClientConfig()).toEqual({ timeout: 0 });
+      expect(httpClientConfig()).toEqual({ timeoutMs: 0 });
     });
 
     it('ignores malformed client settings while the adapter is disabled', () => {
       process.env.HTTP_LEAD_DELIVERY_ENABLED = 'false';
       process.env.HTTP_CLIENT_TIMEOUT = 'garbage';
 
-      expect(httpClientConfig()).toEqual({ timeout: 0 });
+      expect(httpClientConfig()).toEqual({ timeoutMs: 0 });
     });
 
     it('parses the timeout when the adapter is enabled', () => {
       process.env.HTTP_LEAD_DELIVERY_ENABLED = 'true';
       process.env.HTTP_CLIENT_TIMEOUT = '1000';
 
-      expect(httpClientConfig()).toEqual({ timeout: 1000 });
+      expect(httpClientConfig()).toEqual({ timeoutMs: 1000 });
     });
 
     it('fails fast when the adapter is enabled but client settings are missing', () => {

@@ -35,20 +35,20 @@ describe('prismaConfig', () => {
   });
 
   it('returns a disabled stub when the flag is not set', () => {
-    expect(prismaConfig()).toEqual({ enabled: false, databaseUrl: '', connectionTimeout: 0, statementTimeout: 0 });
+    expect(prismaConfig()).toEqual({ enabled: false, databaseUrl: '', connectionTimeoutMs: 0, statementTimeoutMs: 0 });
   });
 
   it('returns a disabled stub when the flag is false', () => {
     process.env.DATABASE_LEAD_DELIVERY_ENABLED = 'false';
 
-    expect(prismaConfig()).toEqual({ enabled: false, databaseUrl: '', connectionTimeout: 0, statementTimeout: 0 });
+    expect(prismaConfig()).toEqual({ enabled: false, databaseUrl: '', connectionTimeoutMs: 0, statementTimeoutMs: 0 });
   });
 
   it('ignores a malformed DATABASE_URL when the channel is disabled', () => {
     process.env.DATABASE_LEAD_DELIVERY_ENABLED = 'false';
     process.env.DATABASE_URL = 'not-a-url';
 
-    expect(prismaConfig()).toEqual({ enabled: false, databaseUrl: '', connectionTimeout: 0, statementTimeout: 0 });
+    expect(prismaConfig()).toEqual({ enabled: false, databaseUrl: '', connectionTimeoutMs: 0, statementTimeoutMs: 0 });
   });
 
   it('parses DATABASE_URL with timeout defaults when the channel is enabled', () => {
@@ -58,8 +58,8 @@ describe('prismaConfig', () => {
     expect(prismaConfig()).toEqual({
       enabled: true,
       databaseUrl: 'postgresql://postgres:postgres@localhost:5432/leads',
-      connectionTimeout: 10_000,
-      statementTimeout: 15_000,
+      connectionTimeoutMs: 10_000,
+      statementTimeoutMs: 15_000,
     });
   });
 
@@ -86,8 +86,8 @@ describe('prismaConfig', () => {
     expect(prismaConfig()).toEqual({
       enabled: true,
       databaseUrl: 'postgresql://postgres:postgres@localhost:5432/leads',
-      connectionTimeout: 3000,
-      statementTimeout: 4000,
+      connectionTimeoutMs: 3000,
+      statementTimeoutMs: 4000,
     });
   });
 

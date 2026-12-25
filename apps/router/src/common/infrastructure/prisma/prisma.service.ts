@@ -12,8 +12,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnAppli
       adapter: new PrismaPg(
         {
           connectionString: config.databaseUrl,
-          connectionTimeoutMillis: config.connectionTimeout,
-          statement_timeout: config.statementTimeout,
+          connectionTimeoutMillis: config.connectionTimeoutMs,
+          statement_timeout: config.statementTimeoutMs,
         },
         { schema: config.schema },
       ),

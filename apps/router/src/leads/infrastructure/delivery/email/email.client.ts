@@ -15,9 +15,9 @@ export class EmailClient {
       secure: config.secure,
       requireTLS: config.requireTLS,
       auth: { user: config.user, pass: config.password },
-      connectionTimeout: config.connectionTimeout,
-      greetingTimeout: config.greetingTimeout,
-      socketTimeout: config.socketTimeout,
+      connectionTimeout: config.connectionTimeoutMs,
+      greetingTimeout: config.greetingTimeoutMs,
+      socketTimeout: config.socketTimeoutMs,
     });
     this.from = config.from;
   }

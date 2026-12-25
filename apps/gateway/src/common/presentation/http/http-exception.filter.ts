@@ -14,7 +14,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const response = context.getResponse<Response>();
 
     const { status, error } = mapHttpException(exception);
-    const res = ErrorHttpResponseDto.fromJSON(error);
+    const res = ErrorHttpResponseDto.create(error);
 
     const description = `${request.method} ${request.url}: ${res.error.message}`;
 

@@ -17,7 +17,7 @@ import { LeadRequestDto } from './dto/lead-request.dto';
 import { LeadResponseDto } from './dto/lead-response.dto';
 
 @Controller({ path: 'leads', version: '1' })
-export class BroadcastLeadsController {
+export class LeadsController {
   constructor(private readonly broadcastLeadUseCase: BroadcastLeadUseCase) {}
 
   @Post()
@@ -33,7 +33,7 @@ export class BroadcastLeadsController {
   @ApiCaptchaFailedErrorResponse()
   @ApiEnqueueFailedErrorResponse()
   @ApiTooManyRequestsErrorResponse()
-  async post(@Body() req: LeadRequestDto): Promise<SuccessHttpResponseDto<LeadResponseDto>> {
+  async broadcast(@Body() req: LeadRequestDto): Promise<SuccessHttpResponseDto<LeadResponseDto>> {
     const lead = new LeadEntity(req.id ?? generateLeadId(), req.name, req.contact, req.message);
 
     await this.broadcastLeadUseCase.execute(lead);

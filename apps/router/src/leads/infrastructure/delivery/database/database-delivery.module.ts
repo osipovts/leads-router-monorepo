@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
-import { DatabaseClient } from './database.client';
 import { DatabaseDeliveryAdapter } from './database-delivery.adapter';
 import { databaseDeliveryConfig } from './database-delivery.config';
+import { LeadRepository } from './lead.repository';
 
 @Module({
   imports: [ConfigModule.forFeature(databaseDeliveryConfig)],
-  providers: [DatabaseClient, DatabaseDeliveryAdapter],
+  providers: [LeadRepository, DatabaseDeliveryAdapter],
   exports: [DatabaseDeliveryAdapter],
 })
 export class DatabaseDeliveryModule {}

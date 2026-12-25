@@ -1,25 +1,6 @@
 import { Layer, Module, SerializedException } from '@leads-router/common';
 import { ApiProperty } from '@nestjs/swagger';
 
-/**
- * Success http response:
- * {
- *   success: true,
- *   data: { ... }
- * }
- *
- * Error http response:
- * {
- *   success: false,
- *   error: {
- *     module: 'EXAMPLE',
- *     layer: 'APPLICATION',
- *     error: 'EntityNotFoundException',
- *     message: 'Entity ExampleEntity with id ... not found',  
- *   }
- * }
- */
-
 // Base response
 export abstract class HttpResponseDto {
   @ApiProperty({ type: Boolean })
@@ -32,7 +13,7 @@ export class SuccessHttpResponseDto<T extends object> extends HttpResponseDto {
   override success = true;
 
   @ApiProperty({ type: Object })
-  data!: T;
+  declare data: T;
 
   static create<T extends object>(data: T): SuccessHttpResponseDto<T> {
     return {
@@ -65,9 +46,9 @@ export class ErrorHttpResponseDto<T extends ErrorDto> extends HttpResponseDto {
   override success = false;
 
   @ApiProperty({ type: Object })
-  error!: T;
+  declare error: T;
 
-  static fromJSON<T extends ErrorDto>(error: T): ErrorHttpResponseDto<T> {
+  static create<T extends ErrorDto>(error: T): ErrorHttpResponseDto<T> {
     return {
       success: false,
       error,

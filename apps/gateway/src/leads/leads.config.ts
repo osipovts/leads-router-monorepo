@@ -16,7 +16,7 @@ export const leadsQueueConfig = registerAs(LEADS_QUEUE_CONFIG, () => {
 
   return {
     attempts: env.LEADS_QUEUE_ATTEMPTS,
-    backoff: env.LEADS_QUEUE_BACKOFF,
+    backoffMs: env.LEADS_QUEUE_BACKOFF,
     completedRetentionMs: env.LEADS_QUEUE_COMPLETED_RETENTION_MS,
     failedRetentionMs: env.LEADS_QUEUE_FAILED_RETENTION_MS,
   };

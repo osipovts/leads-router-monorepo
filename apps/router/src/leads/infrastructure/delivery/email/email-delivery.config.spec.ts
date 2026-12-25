@@ -88,9 +88,9 @@ describe('email lead delivery config', () => {
       user: '',
       password: '',
       from: '',
-      connectionTimeout: 0,
-      greetingTimeout: 0,
-      socketTimeout: 0,
+      connectionTimeoutMs: 0,
+      greetingTimeoutMs: 0,
+      socketTimeoutMs: 0,
     };
 
     it('returns a stub when the flag is not set', () => {
@@ -120,9 +120,9 @@ describe('email lead delivery config', () => {
         user: 'leads@example.com',
         password: 'app-password',
         from: 'leads@example.com',
-        connectionTimeout: 10_000,
-        greetingTimeout: 10_000,
-        socketTimeout: 30_000,
+        connectionTimeoutMs: 10_000,
+        greetingTimeoutMs: 10_000,
+        socketTimeoutMs: 30_000,
       });
     });
 
@@ -142,9 +142,9 @@ describe('email lead delivery config', () => {
         user: 'leads@example.com',
         password: 'app-password',
         from: 'leads@example.com',
-        connectionTimeout: 5000,
-        greetingTimeout: 6000,
-        socketTimeout: 7000,
+        connectionTimeoutMs: 5000,
+        greetingTimeoutMs: 6000,
+        socketTimeoutMs: 7000,
       });
     });
 

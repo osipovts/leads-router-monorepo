@@ -5,8 +5,8 @@ import { Prisma } from '../../../../common/infrastructure/prisma/generated/clien
 import { PrismaRepository } from '../../../../common/infrastructure/prisma/prisma.repository';
 import { PrismaService } from '../../../../common/infrastructure/prisma/prisma.service';
 
-export class DatabaseClient extends PrismaRepository {
-  private readonly logger = new Logger(DatabaseClient.name);
+export class LeadRepository extends PrismaRepository {
+  private readonly logger = new Logger(LeadRepository.name);
 
   constructor(@Inject(PrismaService) prisma: PrismaService) {
     super(prisma);

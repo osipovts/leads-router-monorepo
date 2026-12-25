@@ -13,14 +13,14 @@ export const httpClientConfig = registerAs(HTTP_CLIENT_CONFIG, () => {
   // Клиент принадлежит http-адаптеру: пока доставка выключена, настройки не валидируются
   // и могут не задаваться в env (см. контракт isDeliveryEnabled)
   if (!isDeliveryEnabled(process.env.HTTP_LEAD_DELIVERY_ENABLED)) {
-    return { timeout: 0 };
+    return { timeoutMs: 0 };
   }
 
   const env = httpClientConfigSchema.parse(process.env);
 
   // Ретраи на уровне клиента отключены: единственный слой повторов — attempts задачи BullMQ
   return {
-    timeout: env.HTTP_CLIENT_TIMEOUT,
+    timeoutMs: env.HTTP_CLIENT_TIMEOUT,
   };
 });
 

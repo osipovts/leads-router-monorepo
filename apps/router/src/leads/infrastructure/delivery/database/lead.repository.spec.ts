@@ -4,9 +4,9 @@ import { Logger } from '@nestjs/common';
 import { Prisma } from '../../../../common/infrastructure/prisma/generated/client';
 import { DatabaseUnavailableException } from '../../../../common/infrastructure/prisma/prisma.exceptions';
 import type { PrismaService } from '../../../../common/infrastructure/prisma/prisma.service';
-import { DatabaseClient } from './database.client';
+import { LeadRepository } from './lead.repository';
 
-describe('DatabaseClient', (): void => {
+describe('LeadRepository', (): void => {
   let create: jest.MockedFunction<PrismaService['lead']['create']>;
 
   beforeAll((): void => {
@@ -21,7 +21,7 @@ describe('DatabaseClient', (): void => {
     create = jest.fn();
   });
 
-  const makeClient = (): DatabaseClient => new DatabaseClient({ lead: { create } } as unknown as PrismaService);
+  const makeClient = (): LeadRepository => new LeadRepository({ lead: { create } } as unknown as PrismaService);
 
   it('inserts the lead row', async (): Promise<void> => {
     const lead = new LeadEntity(generateLeadId(), 'Иван', 'ivan@example.com', 'hello');

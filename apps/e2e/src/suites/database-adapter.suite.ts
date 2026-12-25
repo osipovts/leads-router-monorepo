@@ -5,7 +5,7 @@ import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
 import request from 'supertest';
 
-import { DatabaseClient } from '../../../router/src/leads/infrastructure/delivery/database/database.client';
+import { LeadRepository } from '../../../router/src/leads/infrastructure/delivery/database/lead.repository';
 import type { E2eEnvironment } from '../support/environment';
 import { sleep, waitFor } from '../support/wait-for';
 
@@ -14,11 +14,11 @@ export function databaseAdapterSuite(env: () => E2eEnvironment): void {
     it('ignores a duplicate primary key even when queue deduplication is bypassed', async (): Promise<void> => {
       const { routerApp, prisma } = env();
 
-      const client = routerApp.get(DatabaseClient);
+      const repository = routerApp.get(LeadRepository);
       const lead = new LeadEntity(generateLeadId(), 'Database duplicate', 'duplicate@test.local', 'hello');
 
-      await client.saveLead(lead);
-      await client.saveLead(lead);
+      await repository.saveLead(lead);
+      await repository.saveLead(lead);
 
       expect(await prisma.lead.count({ where: { id: lead.id } })).toBe(1);
     });

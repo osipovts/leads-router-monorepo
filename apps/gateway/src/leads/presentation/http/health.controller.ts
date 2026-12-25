@@ -16,7 +16,7 @@ export class HealthController {
   constructor(@Inject(QUEUE_PORT) private readonly queue: QueuePort) {}
 
   @Get()
-  get(): SuccessHttpResponseDto<{ status: 'ok' }> {
+  check(): SuccessHttpResponseDto<{ status: 'ok' }> {
     if (!this.queue.isReady()) {
       throw new ServiceUnavailableException('Queue service is temporarily unavailable');
     }

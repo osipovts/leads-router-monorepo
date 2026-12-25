@@ -19,7 +19,7 @@ import { QueueUnavailableException } from './queue-unavailable.exception';
 
 const CONFIG = {
   attempts: 3,
-  backoff: 5_000,
+  backoffMs: 5_000,
   completedRetentionMs: 3_600_000,
   failedRetentionMs: 2_592_000_000,
 } satisfies LeadsQueueConfig;
@@ -96,7 +96,7 @@ describe('BullmqQueueService', () => {
       { channel: Channel.TELEGRAM, lead },
       {
         attempts: CONFIG.attempts,
-        backoff: { type: QUEUES.LEADS.BACKOFF_STRATEGY, delay: CONFIG.backoff },
+        backoff: { type: QUEUES.LEADS.BACKOFF_STRATEGY, delay: CONFIG.backoffMs },
         deduplication: { id: `${lead.id}-telegram`, ttl: DEDUPLICATION_CONFIG.ttlMs },
         removeOnComplete: { age: 3_600 },
         removeOnFail: { age: 2_592_000 },

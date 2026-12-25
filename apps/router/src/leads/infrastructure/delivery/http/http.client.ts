@@ -11,7 +11,7 @@ export class HttpClient {
 
   constructor(@Inject(httpClientConfig.KEY) config: HttpClientConfig) {
     this.client = axios.create({
-      timeout: config.timeout,
+      timeout: config.timeoutMs,
       maxContentLength: 65_536,
       // Редиректы не отслеживаются: follow-redirects превращает POST в GET без тела,
       // и доставка молча становится успешной

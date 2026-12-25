@@ -3,13 +3,13 @@ import { Logger } from '@nestjs/common';
 
 import { Prisma } from '../../../../common/infrastructure/prisma/generated/client';
 import { DatabaseUnavailableException } from '../../../../common/infrastructure/prisma/prisma.exceptions';
-import type { DatabaseClient } from './database.client';
 import { DatabaseDeliveryAdapter } from './database-delivery.adapter';
 import type { DatabaseDeliveryConfig } from './database-delivery.config';
 import { DatabaseDeliveryException } from './database-delivery.exception';
+import type { LeadRepository } from './lead.repository';
 
 describe('DatabaseDeliveryAdapter', (): void => {
-  let saveLead: jest.MockedFunction<DatabaseClient['saveLead']>;
+  let saveLead: jest.MockedFunction<LeadRepository['saveLead']>;
 
   beforeAll((): void => {
     jest.spyOn(Logger.prototype, 'log').mockImplementation((): void => undefined);
@@ -28,7 +28,7 @@ describe('DatabaseDeliveryAdapter', (): void => {
     saveLead.mockResolvedValue(undefined);
     const adapter = new DatabaseDeliveryAdapter({ enabled: true } satisfies DatabaseDeliveryConfig, {
       saveLead,
-    } as unknown as DatabaseClient);
+    } as unknown as LeadRepository);
 
     await adapter.send(lead);
 
@@ -41,7 +41,7 @@ describe('DatabaseDeliveryAdapter', (): void => {
     saveLead.mockRejectedValue(failure);
     const adapter = new DatabaseDeliveryAdapter({ enabled: true } satisfies DatabaseDeliveryConfig, {
       saveLead,
-    } as unknown as DatabaseClient);
+    } as unknown as LeadRepository);
 
     const sending: Promise<void> = adapter.send(lead);
 

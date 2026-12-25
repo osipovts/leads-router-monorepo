@@ -14,7 +14,7 @@ describe('HttpClient', (): void => {
   it('creates the axios client without redirect following', (): void => {
     const createSpy = jest.spyOn(axios, 'create');
 
-    new HttpClient({ timeout: 10_000 });
+    new HttpClient({ timeoutMs: 10_000 });
 
     expect(createSpy).toHaveBeenCalledWith({
       timeout: 10_000,
@@ -33,7 +33,7 @@ describe('HttpClient', (): void => {
       request = jest.spyOn(Axios.prototype, 'request');
       loggerError = jest.spyOn(Logger.prototype, 'error').mockImplementation((): void => undefined);
       jest.spyOn(Logger.prototype, 'debug').mockImplementation((): void => undefined);
-      client = new HttpClient({ timeout: 10_000 });
+      client = new HttpClient({ timeoutMs: 10_000 });
     });
 
     it('sends the body and returns the response data', async (): Promise<void> => {

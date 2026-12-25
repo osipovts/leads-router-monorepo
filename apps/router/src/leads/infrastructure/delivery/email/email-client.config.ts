@@ -34,9 +34,9 @@ export const emailClientConfig = registerAs(EMAIL_CLIENT_CONFIG, () => {
       user: '',
       password: '',
       from: '',
-      connectionTimeout: 0,
-      greetingTimeout: 0,
-      socketTimeout: 0,
+      connectionTimeoutMs: 0,
+      greetingTimeoutMs: 0,
+      socketTimeoutMs: 0,
     };
   }
 
@@ -50,9 +50,9 @@ export const emailClientConfig = registerAs(EMAIL_CLIENT_CONFIG, () => {
     user: env.EMAIL_CLIENT_USER,
     password: env.EMAIL_CLIENT_PASSWORD,
     from: env.EMAIL_CLIENT_FROM,
-    connectionTimeout: env.EMAIL_CLIENT_CONNECTION_TIMEOUT,
-    greetingTimeout: env.EMAIL_CLIENT_GREETING_TIMEOUT,
-    socketTimeout: env.EMAIL_CLIENT_SOCKET_TIMEOUT,
+    connectionTimeoutMs: env.EMAIL_CLIENT_CONNECTION_TIMEOUT,
+    greetingTimeoutMs: env.EMAIL_CLIENT_GREETING_TIMEOUT,
+    socketTimeoutMs: env.EMAIL_CLIENT_SOCKET_TIMEOUT,
   };
 });
 
