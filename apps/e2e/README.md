@@ -1,43 +1,34 @@
 # E2E
 
-Интеграционные тесты полного пути лида: HTTP-запрос в gateway => валидация => BullMQ (redis) => обработка в router =>
-доставка delivery-адаптерами => контроль доставки
+Интеграционные тесты полного пути лида: `gateway` → `BullMQ / Redis` → `router` → адаптеры доставки.
 
 ## Запуск
 
 ```bash
-pnpm test:e2e # из корня монорепы
+pnpm test:e2e
 ```
 
-Требуется запущенный Docker (testcontainers поднимает postgres и redis сам, на случайных портах, и удаляет их после
-прогона).
+Нужен запущенный Docker: `testcontainers` сам поднимает `postgres:18-alpine` и `redis:8-alpine` и удаляет их после
+прогона.
 
-## Как это работает
+## Устройство
 
-- **Инфраструктура**: testcontainers стартует реальные `postgres:18-alpine` и `redis:8-alpine`; призма-миграции
-  применяются `prisma migrate deploy` к тестовой базе.
-- **Приложения in-process**: gateway запускается как HTTP-приложение на случайном локальном порту; supertest
-  отправляет запросы через `app.getHttpServer()`. Сервер остаётся открытым для параллельных запросов до конца прогона.
-  Router запускается как application context. BullMQ связывает приложения через тестовый Redis.
-- **Контроль доставки**:
-  - database — реальная запись, проверяется запросом через `PrismaService`;
-  - http — `HTTP_LEAD_DELIVERY_ENDPOINTS` указывает на локальный sink-сервер, который записывает всё присланное;
-  - console — шпион за `Logger.prototype`;
-  - telegram — вызовы Bot API перехватываются подменой `globalThis.fetch` (синк), при этом работают реальный клиент и
-    транспорт; отдельный тест проверяет пропуск выключенного канала (spy на геттер `enabled` адаптера);
-  - email — локальный SMTP-сервер (sink), письма парсятся через `mailparser`.
-- **Асинхронность**: результаты обработки задач проверяются периодически (`waitFor`).
-- **Структура тестов**: одна точка входа jest `leads.e2e-spec.ts` поднимает окружение (`support/environment.ts`:
-  контейнеры, миграции, синки, две реплики gateway и router) один раз в `beforeAll`, а группы тестов лежат в
-  `suites/*.suite.ts` — gateway, каждый адаптер, идемпотентность, воркер, отказы инфраструктуры, остановка (последней:
-  она закрывает router). Отдельные spec-файлы подняли бы контейнеры заново для каждого файла. Каждый тест шлёт свой лид с уникальным `contact` и фильтрует эффекты по
-  нему: gateway отправляет каждый лид во все каналы, и без маркера тесты мешали бы друг другу.
+* **Окружение**: одна точка входа `src/leads.e2e-spec.ts` один раз в `beforeAll` поднимает контейнеры, применяет
+  `prisma migrate deploy`, запускает синки, две реплики `gateway` (in-process HTTP на случайном порту) и `router`
+  (application context). Наборы лежат в `src/suites/*.suite.ts`; `shutdown.suite.ts` идёт последним, так как закрывает
+  `router`.
+* **Изоляция**: каждый тест шлёт лид с уникальным `contact` и фильтрует результаты по нему.
+* **Проверка доставки**:
+  * `database` — запрос через `PrismaService`;
+  * `http` — локальный HTTP-синк;
+  * `console` — шпион на `Logger.prototype`;
+  * `telegram` — перехват `globalThis.fetch` (реальный клиент и транспорт сохраняются);
+  * `email` — локальный SMTP-синк и `mailparser`.
+* **Асинхронность**: завершение задач ожидается через `waitFor`.
 
-## Технические детали
+## Детали реализации
 
-- `NODE_OPTIONS=--experimental-vm-modules` — Nest 12 поставляется как ESM, а jest требует этот флаг для `require(esm)` в
-  CJS-рантайме тестов.
-- e2e объявляет `@nestjs/common`, `@nestjs/core`, `@nestjs/swagger` и их peer-зависимости с теми же точными версиями,
-  что у gateway и router: pnpm схлопывает их в один экземпляр. Две копии Nest в процессе сломали бы DI и
-  instanceof-проверки, поэтому тест `shares one Nest instance with gateway and router` проверяет, что gateway и router
-  разрешают те же пакеты, что и e2e. При обновлении Nest версии нужно менять во всех трёх `package.json`.
+* `NODE_OPTIONS=--experimental-vm-modules` нужен для запуска ESM-пакета Nest 12 из CJS-рантайма Jest.
+* `@nestjs/common`, `@nestjs/core`, `@nestjs/swagger` и их peer-зависимости зафиксированы на тех же точных версиях,
+  что в `gateway` и `router`, чтобы pnpm не плодил копии в одном процессе. Тест
+  `shares one Nest instance with gateway and router` проверяет это автоматически.
